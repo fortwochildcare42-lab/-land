@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎪 Let's Go to the Circus! | サーカスへいこう！</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT – 視認性最優先カラーパレット
+   背景:深い紺紫  テキスト:ほぼ白  アクセント:明るい黄・赤・シアン
+============================================================ */
+:root {
+  font-size: 125%;
+  --bg-deep:    #12082a;   /* ページ背景 */
+  --bg-mid:     #1e1040;   /* カード背景 */
+  --gold:       #FFD700;   /* メインアクセント – 高輝度黄 */
+  --red:        #FF3B3B;   /* 赤 */
+  --cyan:       #00E5FF;   /* シアン */
+  --green:      #00E676;   /* 正解色 */
+  --orange:     #FF9100;   /* オレンジ */
+  --pink:       #FF4081;   /* ピンク */
+  --white:      #FFFFFF;   /* テキスト最高輝度 */
+  --offwhite:   #F0EAFF;   /* サブテキスト */
+  --card-bg:    rgba(255,255,255,0.07);
+  --card-border:rgba(255,215,0,0.45);
+  --radius:     22px;
+  --shadow:     0 8px 36px rgba(0,0,0,0.55);
+  --glow-gold:  0 0 20px rgba(255,215,0,0.5);
+  --glow-cyan:  0 0 20px rgba(0,229,255,0.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'Nunito',sans-serif;
+  font-size:1rem;          /* = 125% × 16px ≈ 20px */
+  background:var(--bg-deep);
+  color:var(--white);
+  overflow-x:hidden;
+  min-height:100vh;
+  line-height:1.65;
+}
+
+/* ============================================================
+   ANIMATED BG – 回転するスポットライト
+============================================================ */
+#circus-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#2a0a5e 0%,#12082a 70%);}
+.spotlight{position:absolute;top:-20%;width:120px;border-radius:50%;
+  background:conic-gradient(transparent 340deg,rgba(255,215,0,0.08) 355deg,transparent 360deg);
+  transform-origin:50% 0;animation:spotSpin linear infinite;pointer-events:none;}
+@keyframes spotSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+/* 流れ星 */
+.star-streak{position:fixed;top:0;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,0),#fff,rgba(255,255,255,0));
+  animation:streakFall linear infinite;pointer-events:none;z-index:1;}
+@keyframes streakFall{0%{transform:translateY(-60px) rotate(15deg);opacity:0;}10%{opacity:1;}90%{opacity:0.6;}100%{transform:translateY(110vh) rotate(15deg);opacity:0;}}
+/* カラフル紙吹雪（常時少量） */
+.confetti-bg{position:fixed;border-radius:2px;pointer-events:none;z-index:1;
+  animation:bgConfetti linear infinite;}
+@keyframes bgConfetti{0%{transform:translateY(-20px) rotate(0deg);opacity:0;}10%{opacity:0.7;}90%{opacity:0.3;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* ============================================================
+   TOP BAR
+============================================================ */
+#top-bar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(18,8,42,0.97);
+  backdrop-filter:blur(14px);
+  border-bottom:3px solid var(--gold);
+  padding:10px 20px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.7);
+}
+#top-bar .title-bar{
+  font-family:'Fredoka One',cursive;font-size:1.15rem;
+  color:var(--gold);flex:1;
+  text-shadow:0 0 14px rgba(255,215,0,0.7);
+}
+#progress-bar-wrap{flex:2;height:13px;background:rgba(255,255,255,0.15);border-radius:13px;overflow:hidden;}
+#progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--orange));
+  border-radius:13px;transition:width .4s ease;width:0%;
+  box-shadow:0 0 10px var(--gold);}
+#score-box{background:linear-gradient(135deg,var(--gold),var(--orange));
+  padding:5px 16px;border-radius:22px;font-weight:900;font-size:1rem;
+  min-width:82px;text-align:center;color:#12082a;box-shadow:var(--glow-gold);}
+
+/* ============================================================
+   BADGE BAR
+============================================================ */
+#badge-bar{
+  position:fixed;top:60px;left:0;right:0;z-index:99;
+  background:rgba(18,8,42,0.95);
+  border-bottom:1px solid rgba(255,215,0,0.25);
+  padding:6px 20px;display:flex;gap:8px;flex-wrap:wrap;
+  min-height:42px;align-items:center;
+}
+.badge{
+  background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#12082a;padding:4px 14px;border-radius:22px;
+  font-size:0.85rem;font-weight:900;
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 2px 10px rgba(0,0,0,0.4);
+}
+@keyframes popIn{0%{transform:scale(0) rotate(-15deg);opacity:0;}70%{transform:scale(1.2) rotate(5deg);}100%{transform:scale(1) rotate(0);opacity:1;}}
+
+/* ============================================================
+   CONFETTI CANVAS
+============================================================ */
+#confetti-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200;}
+
+/* ============================================================
+   OVERLAY
+============================================================ */
+#overlay{position:fixed;inset:0;z-index:300;
+  background:rgba(5,2,18,0.88);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .35s;}
+#overlay.show{opacity:1;pointer-events:all;}
+#overlay-box{
+  background:linear-gradient(135deg,#1e1040,#12082a);
+  border:2.5px solid var(--gold);border-radius:var(--radius);
+  padding:38px 46px;max-width:460px;width:90%;text-align:center;
+  box-shadow:var(--shadow),var(--glow-gold);
+  animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+#overlay-emoji{font-size:3.6rem;margin-bottom:12px;display:block;}
+#overlay-title{font-family:'Fredoka One',cursive;font-size:2.1rem;color:var(--gold);margin-bottom:8px;}
+#overlay-msg{font-size:1rem;color:var(--offwhite);margin-bottom:22px;white-space:pre-line;line-height:1.75;}
+
+/* ============================================================
+   MAIN
+============================================================ */
+#main-container{padding-top:112px;padding-bottom:90px;min-height:100vh;position:relative;z-index:3;}
+
+/* ============================================================
+   SLIDE
+============================================================ */
+.slide{display:none;max-width:920px;margin:0 auto;padding:20px 18px 110px;
+  animation:slideIn .5s cubic-bezier(.34,1.2,.64,1);}
+.slide.active{display:block;}
+@keyframes slideIn{from{opacity:0;transform:translateY(32px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+/* ============================================================
+   CARD
+============================================================ */
+.card{
+  background:var(--card-bg);
+  border:1.5px solid var(--card-border);
+  border-radius:var(--radius);padding:26px;
+  backdrop-filter:blur(12px);
+  box-shadow:var(--shadow);margin-bottom:18px;
+  position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--red),var(--cyan),var(--gold));}
+
+/* ============================================================
+   SLIDE HEADER
+============================================================ */
+.slide-header{margin-bottom:20px;}
+.slide-header h2{
+  font-family:'Fredoka One',cursive;font-size:1.75rem;
+  color:var(--gold);margin-bottom:5px;
+  text-shadow:0 0 16px rgba(255,215,0,0.5);
+}
+.slide-header p{font-size:0.95rem;color:var(--offwhite);opacity:0.88;}
+
+/* ============================================================
+   HERO
+============================================================ */
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;
+  margin-bottom:22px;box-shadow:var(--shadow),var(--glow-gold);
+  border:2.5px solid var(--gold);}
+.hero img{width:100%;height:340px;object-fit:cover;display:block;transition:transform 8s ease;}
+.hero:hover img{transform:scale(1.04);}
+.hero-overlay{position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(18,8,42,0.97));
+  padding:36px 28px 24px;}
+.hero-overlay h1{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(1.9rem,5vw,3.1rem);
+  color:var(--gold);text-shadow:0 0 24px rgba(255,215,0,0.85);
+  margin-bottom:8px;}
+.hero-overlay p{font-size:1.05rem;color:var(--offwhite);}
+
+/* ============================================================
+   TAGS
+============================================================ */
+.tag{padding:5px 14px;border-radius:20px;font-size:0.82rem;font-weight:800;}
+.tag-vocab {background:rgba(0,229,255,0.15); border:1.5px solid var(--cyan);   color:var(--cyan);}
+.tag-speak {background:rgba(255,64,129,0.15);border:1.5px solid var(--pink);   color:var(--pink);}
+.tag-game  {background:rgba(255,145,0,0.15); border:1.5px solid var(--orange); color:var(--orange);}
+.tag-listen{background:rgba(255,215,0,0.15); border:1.5px solid var(--gold);   color:var(--gold);}
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Nunito',sans-serif;font-weight:800;border:none;cursor:pointer;
+  border-radius:14px;transition:all .22s cubic-bezier(.34,1.56,.64,1);
+  position:relative;overflow:hidden;}
+.btn:active{transform:scale(.95);}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--orange));
+  color:#12082a;padding:14px 32px;font-size:1.1rem;
+  box-shadow:0 6px 20px rgba(255,215,0,0.4);}
+.btn-primary:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 10px 28px rgba(255,215,0,0.55);}
+.btn-red{background:linear-gradient(135deg,var(--red),#cc0000);
+  color:#fff;padding:12px 26px;font-size:1rem;
+  box-shadow:0 4px 16px rgba(255,59,59,0.35);}
+.btn-red:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,59,59,0.5);}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan),#0097a7);
+  color:#12082a;padding:11px 22px;font-size:0.95rem;font-weight:900;}
+.btn-cyan:hover{transform:translateY(-2px);}
+.btn-sm{padding:10px 20px;font-size:0.92rem;}
+.btn-ripple::after{content:'';position:absolute;border-radius:50%;
+  background:rgba(255,255,255,0.3);width:0;height:0;top:50%;left:50%;
+  transform:translate(-50%,-50%);transition:width .4s,height .4s,opacity .4s;opacity:1;}
+.btn-ripple:active::after{width:240px;height:240px;opacity:0;}
+.btn-center{display:flex;justify-content:center;margin-top:22px;}
+
+/* ============================================================
+   VOCAB GRID
+============================================================ */
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;}
+.vocab-card{
+  background:rgba(255,255,255,0.06);
+  border:2px solid rgba(255,215,0,0.4);
+  border-radius:16px;padding:18px 12px;text-align:center;cursor:pointer;
+  transition:all .25s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;
+}
+.vocab-card::after{content:'🔊';position:absolute;top:8px;right:10px;font-size:0.85rem;opacity:0.55;}
+.vocab-card:hover{transform:translateY(-6px) scale(1.06);border-color:var(--gold);
+  box-shadow:0 10px 24px rgba(255,215,0,0.3);background:rgba(255,215,0,0.1);}
+.vocab-card:active{transform:scale(.96);}
+.vocab-emoji{font-size:2.6rem;display:block;margin-bottom:9px;transition:transform .3s;}
+.vocab-card:hover .vocab-emoji{transform:scale(1.2) rotate(-5deg);}
+/* 視認性◎: テキスト白 & 大きめ */
+.vocab-en{font-weight:900;font-size:1.08rem;color:var(--white);margin-bottom:4px;}
+.vocab-ja{font-size:0.9rem;color:var(--gold);font-weight:700;margin-bottom:4px;}
+.vocab-hint{font-size:0.78rem;color:rgba(255,255,255,0.55);font-style:italic;}
+
+/* ============================================================
+   LISTEN ITEMS
+============================================================ */
+.listen-item{
+  display:flex;align-items:center;gap:14px;
+  background:rgba(0,229,255,0.06);
+  border:1.5px solid rgba(0,229,255,0.3);
+  border-radius:14px;padding:14px 18px;cursor:pointer;
+  transition:all .22s;margin-bottom:10px;
+}
+.listen-item:hover{background:rgba(0,229,255,0.14);transform:translateX(6px);
+  border-color:var(--cyan);}
+.listen-icon{font-size:2.1rem;min-width:46px;text-align:center;}
+.listen-en{font-weight:800;font-size:1.06rem;color:var(--white);}
+.listen-ja{font-size:0.9rem;color:var(--gold);font-weight:700;}
+.listen-play{margin-left:auto;font-size:1.5rem;opacity:0.7;transition:transform .2s;}
+.listen-item:hover .listen-play{transform:scale(1.3);opacity:1;}
+
+/* ============================================================
+   PHRASE BOX
+============================================================ */
+.phrase-box{
+  background:rgba(255,255,255,0.05);
+  border-left:5px solid var(--gold);
+  border-radius:0 14px 14px 0;padding:16px 20px;
+  margin-bottom:13px;cursor:pointer;transition:all .22s;
+}
+.phrase-box:hover{transform:translateX(5px);background:rgba(255,215,0,0.1);}
+.phrase-en{font-weight:900;font-size:1.1rem;color:var(--white);margin-bottom:5px;}
+.phrase-ja{font-size:0.92rem;color:var(--gold);font-weight:700;margin-bottom:6px;}
+.phrase-ex{font-size:0.9rem;color:var(--cyan);}
+
+/* ============================================================
+   TYPING GAME
+============================================================ */
+#typing-question-area{text-align:center;padding:24px 0;}
+#typing-emoji{font-size:4.8rem;display:block;margin-bottom:10px;}
+#typing-hint-en{font-size:1.4rem;color:var(--cyan);margin-bottom:6px;font-weight:900;letter-spacing:5px;}
+#typing-hint-ja{font-size:1rem;color:var(--offwhite);}
+#typing-input-wrap{display:flex;gap:10px;align-items:center;justify-content:center;margin:16px 0;}
+#typing-input{
+  font-size:1.4rem;font-family:'Nunito',sans-serif;font-weight:900;
+  background:rgba(255,255,255,0.1);
+  border:2.5px solid var(--gold);border-radius:12px;
+  padding:12px 18px;color:var(--white);
+  width:240px;text-align:center;letter-spacing:3px;
+  outline:none;transition:border-color .2s;
+}
+#typing-input:focus{border-color:var(--cyan);box-shadow:var(--glow-cyan);}
+#typing-input.correct{border-color:var(--green);background:rgba(0,230,118,0.12);}
+#typing-input.wrong{border-color:var(--red);background:rgba(255,59,59,0.12);animation:shake .35s;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px);}75%{transform:translateX(7px);}}
+#typing-key-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;}
+.key-hint{
+  background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.25);
+  border-radius:8px;width:40px;height:44px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1rem;color:var(--white);transition:all .2s;
+}
+.key-hint.active{background:var(--gold);border-color:var(--gold);color:#12082a;transform:scale(1.15);}
+#typing-dots{display:flex;gap:6px;justify-content:center;margin:14px 0;}
+.typing-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.2);transition:all .3s;}
+.typing-dot.done{background:var(--green);}
+.typing-dot.current{background:var(--gold);transform:scale(1.3);}
+#streak-display{font-size:1rem;font-weight:900;color:var(--orange);min-height:26px;text-align:center;}
+#typing-feedback{min-height:28px;font-size:1rem;font-weight:800;text-align:center;margin-top:8px;}
+
+/* ============================================================
+   WORD SORT (スペル並び替え – タイピング直後)
+============================================================ */
+#wsort-area{text-align:center;}
+#wsort-progress-row{display:flex;gap:6px;justify-content:center;margin-bottom:14px;}
+#wsort-emoji{font-size:3rem;display:block;margin-bottom:4px;cursor:pointer;}
+#wsort-tap-hint{font-size:0.82rem;color:rgba(255,255,255,0.45);margin-bottom:10px;}
+#wsort-ja{font-size:1rem;color:var(--gold);font-weight:700;margin-bottom:16px;}
+#wsort-answer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:58px;margin-bottom:16px;}
+.ws-slot{
+  width:48px;height:54px;border-radius:10px;
+  background:rgba(255,255,255,0.07);
+  border:2px dashed rgba(255,215,0,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;font-weight:900;cursor:pointer;transition:all .2s;
+  color:var(--gold);
+}
+.ws-slot.filled{background:rgba(255,215,0,0.15);border:2px solid var(--gold);}
+.ws-slot.correct-slot{background:rgba(0,230,118,0.2);border-color:var(--green);color:var(--green);}
+#wsort-letters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.ws-letter{
+  width:48px;height:54px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(0,229,255,0.18),rgba(255,215,0,0.14));
+  border:2px solid rgba(0,229,255,0.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;font-weight:900;cursor:pointer;color:var(--white);
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+}
+.ws-letter:hover{transform:translateY(-5px) scale(1.1);border-color:var(--cyan);background:rgba(0,229,255,0.25);}
+.ws-letter.used{opacity:0.18;pointer-events:none;transform:scale(0.85);}
+#wsort-feedback{min-height:30px;font-size:1rem;font-weight:800;margin-bottom:10px;}
+
+/* ============================================================
+   MEMORY MATCH
+============================================================ */
+#match-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:600px;margin:0 auto;}
+.match-card{height:104px;perspective:800px;cursor:pointer;position:relative;}
+.match-card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.34,1.1,.64,1);}
+.match-card.flipped .match-card-inner,
+.match-card.matched .match-card-inner{transform:rotateY(180deg);}
+.match-front,.match-back{position:absolute;inset:0;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:2px solid rgba(255,215,0,0.35);}
+.match-front{background:linear-gradient(135deg,#1e1040,#12082a);font-size:2.3rem;color:var(--gold);}
+.match-front::after{content:'🎪';}
+.match-back{background:linear-gradient(135deg,rgba(255,215,0,0.18),rgba(255,59,59,0.12));
+  transform:rotateY(180deg);flex-direction:column;gap:5px;}
+.match-back-emoji{font-size:2.1rem;}
+/* 視認性◎: 白太字 */
+.match-back-text{font-size:0.88rem;font-weight:900;color:var(--white);}
+.match-card.matched .match-front,.match-card.matched .match-back{
+  border-color:var(--green);box-shadow:0 0 14px rgba(0,230,118,0.45);}
+#match-info{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+#match-moves{font-size:0.95rem;color:var(--cyan);font-weight:700;}
+#match-found{font-size:0.95rem;color:var(--green);font-weight:700;}
+
+/* ============================================================
+   ROLEPLAY
+============================================================ */
+.rp-line{display:flex;gap:12px;align-items:flex-start;margin-bottom:13px;}
+.rp-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;border:2.5px solid rgba(255,215,0,0.45);}
+.rp-avatar.ringmaster{background:linear-gradient(135deg,var(--red),#880000);}
+.rp-avatar.visitor   {background:linear-gradient(135deg,var(--cyan),#005f6b);}
+.rp-bubble{
+  background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.18);
+  border-radius:12px;padding:13px 17px;flex:1;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.rp-bubble:hover{background:rgba(255,215,0,0.12);border-color:var(--gold);}
+.rp-role{font-size:0.8rem;font-weight:900;color:var(--gold);margin-bottom:4px;text-transform:uppercase;}
+/* 視認性◎: 英語テキスト白 */
+.rp-en{font-weight:800;font-size:1rem;color:var(--white);}
+.rp-ja{font-size:0.85rem;color:var(--gold);margin-top:4px;font-weight:700;}
+.rp-play-icon{position:absolute;top:10px;right:12px;font-size:1rem;opacity:0.5;}
+
+/* ============================================================
+   WHO AM I
+============================================================ */
+#whoami-progress{display:flex;gap:6px;justify-content:center;margin-bottom:14px;}
+.whoami-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.2);transition:.3s;}
+.whoami-dot.done{background:var(--green);}
+.whoami-dot.current{background:var(--gold);}
+#whoami-clues{min-height:80px;margin:16px 0;}
+.clue-item{
+  background:rgba(0,229,255,0.08);border:1.5px solid rgba(0,229,255,0.35);
+  border-radius:12px;padding:13px 17px;
+  font-size:1rem;color:var(--white);font-weight:700;
+  margin-bottom:9px;animation:slideIn .35s ease;display:flex;gap:10px;align-items:center;
+}
+.clue-num{background:var(--cyan);color:#12082a;border-radius:50%;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:900;flex-shrink:0;}
+#whoami-options{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+.whoami-opt{
+  background:rgba(255,255,255,0.09);border:2px solid rgba(255,255,255,0.25);
+  border-radius:12px;padding:12px 26px;font-size:1.08rem;
+  font-weight:900;cursor:pointer;transition:all .2s;color:var(--white);
+}
+.whoami-opt:hover{background:rgba(255,215,0,0.15);border-color:var(--gold);}
+.whoami-opt.correct-opt{background:rgba(0,230,118,0.2);border-color:var(--green);color:var(--green);}
+.whoami-opt.wrong-opt{background:rgba(255,59,59,0.2);border-color:var(--red);color:var(--red);}
+#whoami-feedback{min-height:32px;font-size:1rem;font-weight:800;text-align:center;margin-top:8px;}
+
+/* ============================================================
+   FIND IT
+============================================================ */
+#findit-target{font-size:1.15rem;color:var(--offwhite);margin-bottom:14px;text-align:center;font-weight:700;}
+#findit-target strong{color:var(--gold);font-size:1.35rem;}
+#findit-timer-wrap{height:13px;background:rgba(255,255,255,0.12);border-radius:13px;overflow:hidden;
+  margin-bottom:18px;max-width:360px;margin-left:auto;margin-right:auto;}
+#findit-timer-bar{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));
+  border-radius:13px;width:100%;}
+#findit-options{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.findit-option{
+  width:112px;height:112px;border-radius:18px;
+  background:rgba(255,255,255,0.07);border:2.5px solid rgba(255,255,255,0.2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;cursor:pointer;transition:all .22s cubic-bezier(.34,1.56,.64,1);
+}
+.findit-option:hover{transform:scale(1.1);border-color:var(--gold);background:rgba(255,215,0,0.12);}
+.findit-option span:first-child{font-size:2.9rem;}
+/* 視認性◎: ラベル白太字 */
+.findit-option span:last-child{font-size:0.85rem;font-weight:900;color:var(--white);}
+.findit-option.correct-choice{border-color:var(--green);background:rgba(0,230,118,0.18);animation:correctPulse .4s ease;}
+.findit-option.wrong-choice{border-color:var(--red);background:rgba(255,59,59,0.18);animation:shake .35s;}
+@keyframes correctPulse{0%{transform:scale(1);}50%{transform:scale(1.18);}100%{transform:scale(1);}}
+#findit-score-area{margin-top:14px;font-size:1rem;color:var(--gold);font-weight:800;text-align:center;}
+#findit-feedback{min-height:32px;font-size:1.1rem;font-weight:800;text-align:center;margin-top:10px;}
+
+/* ============================================================
+   BALLOON POP GAME
+============================================================ */
+#balloon-area{text-align:center;}
+#balloon-prompt{font-size:1.15rem;font-weight:800;color:var(--white);margin-bottom:16px;}
+#balloon-prompt strong{color:var(--gold);font-size:1.3rem;}
+#balloon-field{
+  position:relative;height:320px;border-radius:18px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 100%,#1e1040 0%,#12082a 100%);
+  border:2px solid rgba(255,215,0,0.3);margin-bottom:14px;
+}
+.balloon{
+  position:absolute;bottom:-80px;
+  display:flex;flex-direction:column;align-items:center;
+  cursor:pointer;transition:transform .15s;
+  animation:balloonRise linear forwards;
+}
+.balloon:hover{transform:scale(1.12);}
+@keyframes balloonRise{from{bottom:-80px;opacity:1;}to{bottom:110%;opacity:0.6;}}
+.balloon-body{
+  width:70px;height:80px;border-radius:50% 50% 50% 50% / 55% 55% 45% 45%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.05rem;font-weight:900;color:#12082a;
+  box-shadow:inset -6px -6px 12px rgba(0,0,0,0.2),0 4px 12px rgba(0,0,0,0.4);
+  position:relative;
+}
+.balloon-string{width:2px;height:30px;background:rgba(255,255,255,0.5);margin-top:0;}
+.balloon.pop{animation:balloonPop .3s ease forwards!important;}
+@keyframes balloonPop{0%{transform:scale(1);}50%{transform:scale(1.4);}100%{transform:scale(0);opacity:0;}}
+.balloon.wrong-balloon .balloon-body{box-shadow:0 0 14px var(--red),inset -6px -6px 12px rgba(0,0,0,0.2);}
+#balloon-progress{display:flex;gap:6px;justify-content:center;margin-bottom:12px;}
+.bp-dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,0.2);transition:.3s;}
+.bp-dot.done{background:var(--green);}
+.bp-dot.current{background:var(--gold);}
+#balloon-score-row{font-size:1rem;font-weight:800;color:var(--gold);margin-bottom:8px;}
+#balloon-feedback{min-height:30px;font-size:1rem;font-weight:800;text-align:center;}
+#balloon-streak{font-size:1rem;font-weight:800;color:var(--orange);min-height:26px;text-align:center;}
+
+/* ============================================================
+   MIKKE
+============================================================ */
+#mikke-scene{position:relative;border-radius:var(--radius);overflow:hidden;
+  border:2px solid rgba(255,215,0,0.4);margin-bottom:14px;user-select:none;}
+#mikke-scene img{width:100%;height:340px;object-fit:cover;display:block;}
+.mikke-target{
+  position:absolute;width:58px;height:58px;border-radius:50%;
+  background:rgba(255,215,0,0.28);border:3px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.85rem;cursor:pointer;transition:all .2s;
+  animation:targetPulse 2s ease-in-out infinite;
+}
+.mikke-target:hover{transform:scale(1.16);background:rgba(255,215,0,0.5);}
+.mikke-target.found{background:rgba(0,230,118,0.4);border-color:var(--green);
+  pointer-events:none;animation:foundFlash .5s ease forwards;}
+.mikke-target.hint-pulse{animation:hintPulse 0.7s ease-in-out 3;}
+@keyframes targetPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,0.6);}50%{box-shadow:0 0 0 13px rgba(255,215,0,0);}}
+@keyframes foundFlash{0%{transform:scale(1);}50%{transform:scale(1.5);}100%{transform:scale(1.1);opacity:0.7;}}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,0.9);background:rgba(255,215,0,0.55);}50%{box-shadow:0 0 0 22px rgba(255,215,0,0);}}
+#mikke-info{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+#mikke-room-name{font-family:'Fredoka One',cursive;font-size:1.25rem;color:var(--gold);}
+#mikke-timer{font-weight:900;font-size:1.15rem;color:var(--cyan);}
+#mikke-timer.urgent{color:var(--red);animation:urgentPulse .5s ease-in-out infinite;}
+@keyframes urgentPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+#mikke-found-list{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.mikke-found-item{background:rgba(0,230,118,0.15);border:1.5px solid var(--green);
+  border-radius:10px;padding:5px 13px;font-size:0.9rem;font-weight:900;color:var(--green);animation:popIn .3s ease;}
+#mikke-room-dots{display:flex;gap:8px;margin-bottom:12px;}
+.mikke-room-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.2);transition:.3s;}
+.mikke-room-dot.done{background:var(--green);}
+.mikke-room-dot.active{background:var(--gold);}
+#mikke-feedback{min-height:28px;font-size:1rem;font-weight:800;color:var(--gold);text-align:center;}
+
+/* ============================================================
+   QUIZ
+============================================================ */
+.quiz-q{
+  background:rgba(255,215,0,0.07);border:2px solid rgba(255,215,0,0.35);
+  border-radius:14px;padding:20px 24px;
+  font-size:1.12rem;font-weight:800;color:var(--white);margin-bottom:14px;
+}
+.quiz-img{font-size:2.5rem;margin-right:10px;}
+.quiz-opts{display:flex;flex-direction:column;gap:11px;}
+.quiz-opt{
+  background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);
+  border-radius:12px;padding:14px 20px;
+  font-size:1rem;font-weight:800;cursor:pointer;
+  text-align:left;display:flex;align-items:center;gap:10px;
+  transition:all .2s;color:var(--white);
+}
+.quiz-opt:hover{background:rgba(255,215,0,0.14);border-color:var(--gold);}
+.quiz-opt.q-correct{background:rgba(0,230,118,0.2);border-color:var(--green);color:var(--green);}
+.quiz-opt.q-wrong  {background:rgba(255,59,59,0.2); border-color:var(--red);  color:var(--red);}
+.quiz-opt-icon{font-size:1.3rem;}
+#quiz-progress-row{display:flex;gap:6px;margin-bottom:14px;}
+.qp-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.2);transition:.3s;}
+.qp-dot.done{background:var(--green);}
+.qp-dot.current{background:var(--gold);}
+#quiz-feedback{min-height:30px;font-size:1rem;font-weight:800;margin-top:10px;}
+
+/* ============================================================
+   BONUS
+============================================================ */
+/* quizと共用 */
+
+/* ============================================================
+   REVIEW
+============================================================ */
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:13px;}
+.review-card{
+  background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,215,0,0.38);
+  border-radius:14px;padding:16px 14px;text-align:center;cursor:pointer;transition:all .25s;
+}
+.review-card:hover{transform:translateY(-5px);border-color:var(--gold);background:rgba(255,215,0,0.1);}
+.review-emoji{font-size:2.3rem;display:block;margin-bottom:8px;}
+.review-en{font-weight:900;font-size:1.02rem;color:var(--white);}
+.review-ja{font-size:0.88rem;color:var(--gold);font-weight:700;}
+
+/* ============================================================
+   SUMMARY
+============================================================ */
+#summary-medal{font-size:5.5rem;display:block;text-align:center;animation:medalBounce 1s cubic-bezier(.34,1.56,.64,1);}
+@keyframes medalBounce{0%{transform:scale(0) rotate(-180deg);}70%{transform:scale(1.2) rotate(10deg);}100%{transform:scale(1) rotate(0);}}
+#summary-score-big{font-family:'Fredoka One',cursive;font-size:3.2rem;color:var(--gold);
+  text-align:center;margin:12px 0 4px;text-shadow:0 0 22px rgba(255,215,0,0.65);}
+#summary-msg{font-size:1.1rem;color:var(--offwhite);text-align:center;margin-bottom:22px;}
+#summary-badge-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:26px;}
+
+/* ============================================================
+   SLIDE NUM
+============================================================ */
+.slide-num{position:absolute;top:16px;right:20px;font-size:0.82rem;color:rgba(255,255,255,0.35);font-weight:700;}
+
+/* ============================================================
+   NAV
+============================================================ */
+#nav-btns{position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(18,8,42,0.98);border-top:2.5px solid rgba(255,215,0,0.3);
+  padding:10px 20px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,0.6);}
+#nav-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1;}
+.nav-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.2);
+  cursor:pointer;transition:all .25s;border:none;padding:0;}
+.nav-dot.active{background:var(--gold);transform:scale(1.45);}
+.nav-dot.done{background:var(--cyan);}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media(max-width:600px){
+  :root{font-size:115%;}
+  .vocab-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));}
+  #match-grid{grid-template-columns:repeat(4,1fr);gap:8px;}
+  .match-card{height:84px;}
+  .findit-option{width:88px;height:88px;}
+  .hero img{height:240px;}
+  #mikke-scene img{height:240px;}
+  #balloon-field{height:260px;}
+}
+</style>
+</head>
+<body>
+
+<div id="circus-bg"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="top-bar">
+  <div class="title-bar">🎪 Circus English</div>
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+  <div id="score-box">⭐ <span id="score-num">0</span></div>
+</div>
+<div id="badge-bar">
+  <span id="badge-placeholder" style="color:rgba(255,255,255,0.35);font-size:0.85rem;">🏆 バッジをゲットしよう！</span>
+</div>
+
+<div id="overlay">
+  <div id="overlay-box">
+    <span id="overlay-emoji">🎉</span>
+    <div id="overlay-title">Well done!</div>
+    <div id="overlay-msg"></div>
+    <button class="btn btn-primary btn-ripple" id="overlay-close" style="margin-top:4px;">Continue →</button>
+  </div>
+</div>
+
+<div id="main-container">
+
+<!-- ========== SLIDE 1: TITLE ========== -->
+<div class="slide active" id="slide-1">
+  <div class="hero">
+    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1200&q=80" alt="Circus"
+         onerror="this.src='https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1200&q=80'">
+    <div class="hero-overlay">
+      <h1>🎪 Let's Go to the Circus!</h1>
+      <p>サーカスへ いこう！</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="slide-header"><h2>Today's Theme Word</h2><p>今日のテーマ</p></div>
+    <div style="text-align:center;padding:16px 0;">
+      <div style="font-size:4rem;margin-bottom:10px;">🎪</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:2.3rem;color:var(--gold);margin-bottom:8px;">"AMAZING"</div>
+      <div style="font-size:1.1rem;color:var(--gold);margin-bottom:8px;font-weight:700;">すごい！・おどろくべき！</div>
+      <div style="color:var(--white);font-size:1rem;line-height:1.8;">
+        <em>"The circus is <span style="color:var(--gold);font-weight:900;">amazing</span>!"</em><br>
+        <span style="font-size:0.92rem;color:var(--offwhite);">サーカスは すごいな！</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;">
+      <span class="tag tag-vocab">🎠 Performers</span>
+      <span class="tag tag-speak">🗣 Speaking</span>
+      <span class="tag tag-game">🎮 Games × 5</span>
+      <span class="tag tag-listen">👂 Listening</span>
+    </div>
+  </div>
+  <div class="btn-center">
+    <button class="btn btn-primary btn-ripple" id="start-btn" style="font-size:1.2rem;padding:18px 44px;">
+      🎟 Let's Start! はじめよう！
+    </button>
+  </div>
+</div>
+
+<!-- ========== SLIDE 2: INTRO ========== -->
+<div class="slide" id="slide-2">
+  <div class="slide-num">2 / 21</div>
+  <div class="hero">
+    <img src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=1200&q=80" alt="Circus performers"
+         onerror="this.src='https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1200&q=80'">
+    <div class="hero-overlay">
+      <h1>Welcome to the Big Top!</h1>
+      <p>サーカステントへ ようこそ！</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="slide-header"><h2>🎪 What is a Circus?</h2><p>サーカスって なんだろう？</p></div>
+    <p style="font-size:1rem;line-height:1.9;color:var(--white);margin-bottom:16px;">
+      A <strong style="color:var(--gold);">circus</strong> is a big show with amazing performers!<br>
+      サーカスは すごい パフォーマーたちが でる おおきな ショーです！<br>
+      You can see acrobats 🤸, clowns 🤡, and magicians 🪄!
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;">
+      <div style="background:rgba(255,215,0,0.1);border:1.5px solid rgba(255,215,0,0.4);border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:2.3rem;margin-bottom:6px;">🤡</div>
+        <div style="font-weight:900;font-size:0.95rem;color:var(--white);">Clown<br><span style="color:var(--gold);font-size:0.82rem;">ピエロ</span></div>
+      </div>
+      <div style="background:rgba(0,229,255,0.1);border:1.5px solid rgba(0,229,255,0.4);border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:2.3rem;margin-bottom:6px;">🤸</div>
+        <div style="font-weight:900;font-size:0.95rem;color:var(--white);">Acrobat<br><span style="color:var(--gold);font-size:0.82rem;">アクロバット</span></div>
+      </div>
+      <div style="background:rgba(255,64,129,0.1);border:1.5px solid rgba(255,64,129,0.4);border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:2.3rem;margin-bottom:6px;">🪄</div>
+        <div style="font-weight:900;font-size:0.95rem;color:var(--white);">Magician<br><span style="color:var(--gold);font-size:0.82rem;">マジシャン</span></div>
+      </div>
+      <div style="background:rgba(255,145,0,0.1);border:1.5px solid rgba(255,145,0,0.4);border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:2.3rem;margin-bottom:6px;">🎠</div>
+        <div style="font-weight:900;font-size:0.95rem;color:var(--white);">Circus<br><span style="color:var(--gold);font-size:0.82rem;">サーカス</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 3: VOCAB PERFORMERS ========== -->
+<div class="slide" id="slide-3">
+  <div class="slide-num">3 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🎭 Circus Performers – ことば</h2><p>タップして声に出してみよう！</p></div>
+    <div class="vocab-grid" id="vocab-grid-performers"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 4: LISTEN ========== -->
+<div class="slide" id="slide-4">
+  <div class="slide-num">4 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>👂 Let's Listen! きいてみよう</h2><p>タップすると英語で読んでくれるよ！</p></div>
+    <div id="listen-list-wrap"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 5: PHRASES ========== -->
+<div class="slide" id="slide-5">
+  <div class="slide-num">5 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🗣 Easy Phrases – かんたん フレーズ</h2><p>タップして声に出してみよう！</p></div>
+    <div id="phrase-list"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 6: EXTRA VOCAB ========== -->
+<div class="slide" id="slide-6">
+  <div class="slide-num">6 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🎠 Circus Things – サーカスの もの</h2><p>タップして発音しよう！</p></div>
+    <div class="vocab-grid" id="vocab-grid-things"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 7: TYPING ========== -->
+<div class="slide" id="slide-7">
+  <div class="slide-num">7 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>⌨️ Typing Challenge! タイピング</h2><p>英語で 入力してみよう！</p></div>
+    <div id="typing-question-area">
+      <span id="typing-emoji">🎪</span>
+      <div id="typing-hint-en">-</div>
+      <div id="typing-hint-ja">-</div>
+    </div>
+    <div id="typing-key-row"></div>
+    <div id="typing-input-wrap">
+      <input id="typing-input" type="text" placeholder="type here…" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div id="streak-display"></div>
+    <div id="typing-feedback"></div>
+    <div id="typing-dots"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 8: WORD SORT ========== -->
+<div class="slide" id="slide-8">
+  <div class="slide-num">8 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🔀 Word Sort! もじを ならべよう</h2><p>バラバラの もじを ただしく ならべよう！</p></div>
+    <div id="wsort-area">
+      <div id="wsort-progress-row"></div>
+      <span id="wsort-emoji">🎪</span>
+      <div id="wsort-tap-hint">🔊 絵をタップして発音を聞こう</div>
+      <div id="wsort-ja">-</div>
+      <div id="wsort-answer"></div>
+      <div id="wsort-letters"></div>
+      <div id="wsort-feedback"></div>
+      <button class="btn btn-red btn-sm" id="wsort-clear-btn" style="margin-top:4px;">🔄 Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 9: MEMORY MATCH ========== -->
+<div class="slide" id="slide-9">
+  <div class="slide-num">9 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🃏 Memory Match! めくってみよう</h2><p>同じ絵と言葉をマッチさせよう！</p></div>
+    <div id="match-info">
+      <span id="match-moves">👆 Flips: 0</span>
+      <span id="match-found">✅ Found: 0 / 8</span>
+    </div>
+    <div id="match-grid"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 10: ROLEPLAY A ========== -->
+<div class="slide" id="slide-10">
+  <div class="slide-num">10 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🎭 Role Play A – At the Circus!</h2><p>サーカスでのかいわ。タップで聞けるよ！</p></div>
+    <div class="hero" style="margin-bottom:16px;">
+      <img src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80" alt="Circus show"
+           style="height:200px;" onerror="this.src='https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80'">
+      <div class="hero-overlay"><p style="font-size:1rem;color:var(--gold);">📍 Inside the Big Top – テントの なか</p></div>
+    </div>
+    <div id="roleplay-a"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn btn-primary btn-ripple btn-sm" id="rp-a-play-all">▶ Play All</button>
+      <button class="btn btn-cyan btn-sm" id="rp-a-toggle-script">📄 Script OFF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 11: ROLEPLAY B ========== -->
+<div class="slide" id="slide-11">
+  <div class="slide-num">11 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🎭 Role Play B – Meet the Clown!</h2><p>ピエロとのかいわ。タップで聞けるよ！</p></div>
+    <div class="hero" style="margin-bottom:16px;">
+      <img src="https://images.unsplash.com/photo-1563396983906-b3795482a59a?w=800&q=80" alt="Clown"
+           style="height:200px;" onerror="this.src='https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=80'">
+      <div class="hero-overlay"><p style="font-size:1rem;color:var(--gold);">📍 Backstage – バックステージ</p></div>
+    </div>
+    <div id="roleplay-b"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <button class="btn btn-primary btn-ripple btn-sm" id="rp-b-play-all">▶ Play All</button>
+      <button class="btn btn-cyan btn-sm" id="rp-b-toggle-script">📄 Script OFF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 12: WHO AM I ========== -->
+<div class="slide" id="slide-12">
+  <div class="slide-num">12 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🤔 Who Am I? わたしはだれ？</h2><p>ヒントをみて こたえよう！</p></div>
+    <div style="text-align:center;padding:10px 0;">
+      <div id="whoami-progress"></div>
+      <div id="whoami-clues"></div>
+      <button class="btn btn-cyan btn-sm btn-ripple" id="whoami-clue-btn">💡 Next Clue</button>
+      <div id="whoami-options"></div>
+      <div id="whoami-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 13: FIND IT ========== -->
+<div class="slide" id="slide-13">
+  <div class="slide-num">13 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>⚡ Find It! はやく みつけよう！</h2><p>英語を読んで 正しいカードを タップ！</p></div>
+    <div id="findit-target">Ready? <strong>-</strong></div>
+    <div id="findit-timer-wrap"><div id="findit-timer-bar"></div></div>
+    <div id="findit-options"></div>
+    <div id="findit-score-area">Score: <span id="findit-score">0</span> / <span id="findit-total">0</span></div>
+    <div id="findit-feedback"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 14: BALLOON POP (NEW!) ========== -->
+<div class="slide" id="slide-14">
+  <div class="slide-num">14 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🎈 Balloon Pop! ふうせんを わろう！</h2><p>英語のふうせんを みつけて タップ！</p></div>
+    <div id="balloon-area">
+      <div id="balloon-progress"></div>
+      <div id="balloon-prompt">Find the balloon that says: <strong>-</strong></div>
+      <div id="balloon-score-row">Score: <span id="balloon-score">0</span></div>
+      <div id="balloon-field"></div>
+      <div id="balloon-streak"></div>
+      <div id="balloon-feedback"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 15: MIKKE ========== -->
+<div class="slide" id="slide-15">
+  <div class="slide-num">15 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🔍 Find It at the Circus! ミッケ！</h2><p>かくれた ものを みつけよう！</p></div>
+    <div id="mikke-info">
+      <div id="mikke-room-name">Scene 1: Big Top</div>
+      <div id="mikke-timer">⏱ 60</div>
+    </div>
+    <div id="mikke-room-dots"></div>
+    <div id="mikke-found-list"></div>
+    <div id="mikke-scene"><img id="mikke-img" src="" alt="circus scene"></div>
+    <button class="btn btn-cyan btn-sm" id="mikke-hint-btn" style="margin-top:10px;">💡 Hint (1 left)</button>
+    <div id="mikke-feedback" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 16: QUIZ ========== -->
+<div class="slide" id="slide-16">
+  <div class="slide-num">16 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🎪 Circus Quiz! サーカス クイズ</h2><p>正しい こたえを えらぼう！</p></div>
+    <div id="quiz-progress-row"></div>
+    <div class="quiz-q" id="quiz-question">-</div>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <div id="quiz-feedback"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 17: BONUS ========== -->
+<div class="slide" id="slide-17">
+  <div class="slide-num">17 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>🌟 Bonus Challenge! ボーナスステージ</h2><p>むずかしい もんだいに ちょうせん！ +25pts!</p></div>
+    <div id="bonus-progress-row" style="display:flex;gap:6px;margin-bottom:14px;"></div>
+    <div class="quiz-q" id="bonus-question">-</div>
+    <div class="quiz-opts" id="bonus-opts"></div>
+    <div id="bonus-feedback"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 18: REVIEW ========== -->
+<div class="slide" id="slide-18">
+  <div class="slide-num">18 / 21</div>
+  <div class="card">
+    <div class="slide-header"><h2>📋 Review – おさらい</h2><p>タップして もう一度 聞いてみよう！</p></div>
+    <div class="review-grid" id="review-grid"></div>
+  </div>
+</div>
+
+<!-- ========== SLIDE 19: SUMMARY ========== -->
+<div class="slide" id="slide-19">
+  <div class="slide-num">19 / 21</div>
+  <div class="card" style="text-align:center;">
+    <span id="summary-medal">🏆</span>
+    <div id="summary-score-big">⭐ <span id="final-score">0</span> pts!</div>
+    <div id="summary-msg">Lesson complete! よくできました！</div>
+    <div id="summary-badge-list"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary btn-ripple" id="restart-btn">🔄 Play Again</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main-container -->
+
+<div id="nav-btns">
+  <button class="btn btn-red btn-sm btn-ripple" id="back-btn">◀ Back</button>
+  <div id="nav-dots"></div>
+  <button class="btn btn-primary btn-sm btn-ripple" id="next-btn">Next ▶</button>
+</div>
+
+<script>
+/* ============================================================
+   DATA
+============================================================ */
+const TOTAL_SLIDES = 19;
+
+const PERFORMER_VOCAB = [
+  {emoji:'🤡',en:'clown',      ja:'ピエロ',         hint:'funny & colorful'},
+  {emoji:'🤸',en:'acrobat',    ja:'アクロバット',   hint:'flips & jumps'},
+  {emoji:'🪄',en:'magician',   ja:'マジシャン',     hint:'does magic tricks'},
+  {emoji:'🦁',en:'lion',       ja:'ライオン',       hint:'king of animals'},
+  {emoji:'🐘',en:'elephant',   ja:'ぞう',           hint:'big & strong'},
+  {emoji:'🎠',en:'ringmaster', ja:'リングマスター', hint:'runs the show'},
+  {emoji:'🎻',en:'juggler',    ja:'ジャグラー',     hint:'throws balls up'},
+  {emoji:'🧗',en:'trapeze',    ja:'トラピーズ',     hint:'swings up high'},
+];
+
+const THINGS_VOCAB = [
+  {emoji:'🎪',en:'tent',     ja:'テント',     hint:'big striped top'},
+  {emoji:'🎟',en:'ticket',   ja:'チケット',   hint:'you need this to enter'},
+  {emoji:'🎈',en:'balloon',  ja:'ふうせん',   hint:'floats in the air'},
+  {emoji:'🍿',en:'popcorn',  ja:'ポップコーン',hint:'yummy snack'},
+  {emoji:'🔦',en:'spotlight',ja:'スポットライト',hint:'shines on the stage'},
+  {emoji:'🥁',en:'drum',     ja:'たいこ',     hint:'boom boom boom!'},
+  {emoji:'🎠',en:'stage',    ja:'ステージ',   hint:'performers stand here'},
+  {emoji:'🪅',en:'costume',  ja:'コスチューム',hint:'fancy dress'},
+];
+
+const LISTEN_ITEMS = [
+  {icon:'🎪',en:'Welcome to the circus!',           ja:'サーカスへ ようこそ！'},
+  {icon:'🤡',en:'Look at the funny clown!',          ja:'おかしな ピエロを みて！'},
+  {icon:'🤸',en:'The acrobat can fly!',              ja:'アクロバットが とんでいる！'},
+  {icon:'🪄',en:'The magician is amazing!',          ja:'マジシャンは すごい！'},
+  {icon:'🐘',en:'The elephant is very big.',         ja:'ぞうは とっても おおきい。'},
+  {icon:'🎈',en:'I want a balloon, please.',         ja:'ふうせんが ほしいです。'},
+  {icon:'🍿',en:'Let\'s eat popcorn!',               ja:'ポップコーンを たべよう！'},
+  {icon:'🎟',en:'Do you have a ticket?',             ja:'チケットは もっていますか？'},
+];
+
+const PHRASES = [
+  {en:'Look at that!',         ja:'あれを みて！',           ex:'Look at that acrobat!'},
+  {en:'It\'s amazing!',        ja:'すごい！',                 ex:'It\'s amazing! Wow!'},
+  {en:'I love the circus.',    ja:'サーカスが だいすき。',    ex:'I love the circus so much!'},
+  {en:'Can I have a ticket?',  ja:'チケットを ください。',    ex:'Can I have a ticket, please?'},
+  {en:'How many clowns?',      ja:'ピエロは なんにん？',      ex:'How many clowns are there?'},
+  {en:'That is so funny!',     ja:'とっても おかしい！',      ex:'Look at the clown! That is so funny!'},
+];
+
+const ROLEPLAY_A = [
+  {role:'Ringmaster 🎠',emoji:'🎠',type:'ringmaster',en:'Welcome, welcome! Come and see!',      ja:'ようこそ！みんな みてください！'},
+  {role:'Child 👧',    emoji:'👧',type:'visitor',    en:'Wow! What is that?',                    ja:'わあ！あれは なんですか？'},
+  {role:'Ringmaster 🎠',emoji:'🎠',type:'ringmaster',en:'That is an acrobat! She can fly!',      ja:'あれは アクロバットです！とべるんだよ！'},
+  {role:'Child 👧',    emoji:'👧',type:'visitor',    en:'Amazing! I love the circus!',            ja:'すごい！サーカスが だいすき！'},
+  {role:'Ringmaster 🎠',emoji:'🎠',type:'ringmaster',en:'Now, look at the funny clown!',         ja:'つぎは おかしな ピエロを みてください！'},
+  {role:'Child 👧',    emoji:'👧',type:'visitor',    en:'Ha ha ha! He is so funny!',              ja:'はははは！とっても おかしい！'},
+];
+
+const ROLEPLAY_B = [
+  {role:'Child 👦',  emoji:'👦',type:'visitor',    en:'Excuse me! Are you a clown?',             ja:'すみません！ピエロですか？'},
+  {role:'Clown 🤡',  emoji:'🤡',type:'ringmaster', en:'Yes! I am Bobo the clown! Ha ha!',        ja:'そうだよ！ピエロのボボだよ！はは！'},
+  {role:'Child 👦',  emoji:'👦',type:'visitor',    en:'Can I have a balloon, please?',            ja:'ふうせんを ください！'},
+  {role:'Clown 🤡',  emoji:'🤡',type:'ringmaster', en:'Of course! Red or blue?',                 ja:'もちろん！あかと あおどっちが いい？'},
+  {role:'Child 👦',  emoji:'👦',type:'visitor',    en:'Red, please! It\'s my favourite!',         ja:'あかを ください！いちばん すき！'},
+  {role:'Clown 🤡',  emoji:'🤡',type:'ringmaster', en:'Here you go! Enjoy the show!',            ja:'はいどうぞ！ショーを たのしんでね！'},
+  {role:'Child 👦',  emoji:'👦',type:'visitor',    en:'Thank you, Bobo! You are the best!',      ja:'ありがとう、ボボ！さいこう！'},
+];
+
+const WHOAMI_DATA = [
+  {answer:'clown',    emoji:'🤡',clues:['I wear a big red nose.','I have very big shoes.','I make everyone laugh.','I am funny at the circus!']},
+  {answer:'elephant', emoji:'🐘',clues:['I am the biggest animal.','I have a long nose called a trunk.','I can carry heavy things.','I sometimes perform at the circus!']},
+  {answer:'magician', emoji:'🪄',clues:['I wear a black hat.','I say "Abracadabra!"','I make things disappear.','I do amazing magic tricks!']},
+  {answer:'acrobat',  emoji:'🤸',clues:['I am very flexible.','I flip and jump in the air.','I wear a shiny costume.','I perform high above the stage!']},
+  {answer:'juggler',  emoji:'🎻',clues:['I throw things up in the air.','I use my hands very fast.','I can juggle 5 balls at once.','I never drop the balls!']},
+];
+
+const FINDIT_DATA = [
+  {target:'clown',      emoji:'🤡',en:'clown'},
+  {target:'acrobat',    emoji:'🤸',en:'acrobat'},
+  {target:'magician',   emoji:'🪄',en:'magician'},
+  {target:'lion',       emoji:'🦁',en:'lion'},
+  {target:'elephant',   emoji:'🐘',en:'elephant'},
+  {target:'tent',       emoji:'🎪',en:'tent'},
+  {target:'ticket',     emoji:'🎟',en:'ticket'},
+  {target:'balloon',    emoji:'🎈',en:'balloon'},
+  {target:'popcorn',    emoji:'🍿',en:'popcorn'},
+  {target:'drum',       emoji:'🥁',en:'drum'},
+];
+
+/* ===== BALLOON POP DATA ===== */
+const BALLOON_DATA = [
+  {target:'clown',    emoji:'🤡', distractors:['🤸','🪄','🐘','🎪','🎈']},
+  {target:'acrobat',  emoji:'🤸', distractors:['🤡','🦁','🎟','🥁','🎠']},
+  {target:'tent',     emoji:'🎪', distractors:['🎈','🍿','🥁','🤡','🎟']},
+  {target:'balloon',  emoji:'🎈', distractors:['🤸','🎪','🐘','🪄','🎟']},
+  {target:'lion',     emoji:'🦁', distractors:['🐘','🤡','🎠','🎻','🥁']},
+  {target:'magician', emoji:'🪄', distractors:['🤸','🤡','🎈','🎟','🍿']},
+  {target:'popcorn',  emoji:'🍿', distractors:['🎈','🥁','🪄','🐘','🎪']},
+  {target:'elephant', emoji:'🐘', distractors:['🦁','🤡','🎠','🎻','🎪']},
+];
+
+const MIKKE_ROOMS = [
+  {
+    name:'Scene 1: Big Top',
+    img:'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=900&q=80',
+    targets:[
+      {emoji:'🎟',label:'ticket',    top:'62%',left:'18%'},
+      {emoji:'🍿',label:'popcorn',   top:'72%',left:'55%'},
+      {emoji:'🔦',label:'spotlight', top:'20%',left:'78%'},
+      {emoji:'🎈',label:'balloon',   top:'30%',left:'35%'},
+      {emoji:'🥁',label:'drum',      top:'50%',left:'82%'},
+    ]
+  },
+  {
+    name:'Scene 2: Backstage',
+    img:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=900&q=80',
+    targets:[
+      {emoji:'🪅',label:'costume',   top:'40%',left:'20%'},
+      {emoji:'🤡',label:'clown nose',top:'60%',left:'58%'},
+      {emoji:'🪞',label:'mirror',    top:'25%',left:'75%'},
+      {emoji:'💄',label:'makeup',    top:'68%',left:'30%'},
+      {emoji:'🎭',label:'mask',      top:'35%',left:'50%'},
+    ]
+  },
+  {
+    name:'Scene 3: Carnival',
+    img:'https://images.unsplash.com/photo-1563396983906-b3795482a59a?w=900&q=80',
+    targets:[
+      {emoji:'🎠',label:'carousel',  top:'28%',left:'22%'},
+      {emoji:'🎡',label:'ferris wheel',top:'18%',left:'65%'},
+      {emoji:'🍭',label:'candy',     top:'68%',left:'45%'},
+      {emoji:'🎯',label:'dartboard', top:'55%',left:'75%'},
+      {emoji:'🧸',label:'teddy bear',top:'72%',left:'18%'},
+    ]
+  },
+];
+
+const QUIZ_DATA = [
+  {q:'What does a clown do?',                    img:'🤡',opts:['juggles','makes you laugh','flies','swims'],             ans:'makes you laugh'},
+  {q:'What is the big striped tent called?',     img:'🎪',opts:['stadium','barn','tent','hotel'],                         ans:'tent'},
+  {q:'What does a magician use?',                img:'🪄',opts:['hammer','wand','bat','sword'],                           ans:'wand'},
+  {q:'Which animal is in many circuses?',        img:'🐘',opts:['whale','bear','elephant','shark'],                       ans:'elephant'},
+  {q:'What do acrobats do?',                     img:'🤸',opts:['cook food','flip and jump','drive cars','sing songs'],   ans:'flip and jump'},
+  {q:'What do you need to enter the circus?',    img:'🎟',opts:['passport','ticket','key','map'],                         ans:'ticket'},
+  {q:'A juggler throws ___ in the air.',         img:'🎻',opts:['hats','balls','books','shoes'],                          ans:'balls'},
+  {q:'Where do performers stand?',               img:'🎠',opts:['stage','kitchen','pool','forest'],                       ans:'stage'},
+];
+
+const BONUS_DATA = [
+  {q:'Which sentence is correct?',                            img:'📝',opts:['I see a clowns.','I see clown.','I see a clown.','I sees a clown.'],      ans:'I see a clown.'},
+  {q:'"The acrobat ___ very high." Choose the best word.',    img:'🤸',opts:['jump','jumped','jumping','jumps'],            ans:'jumps'},
+  {q:'What is the plural of "circus"?',                       img:'🎪',opts:['circuss','circuses','circus','circusi'],      ans:'circuses'},
+  {q:'"It\'s ___!" – Choose the best adjective.',             img:'🌟',opts:['amazing','amazed','amazingly','amaze'],       ans:'amazing'},
+  {q:'"How ___ clowns are there?"',                           img:'🤡',opts:['much','many','lot of','big'],                 ans:'many'},
+  {q:'A baby lion is called a ___.',                          img:'🦁',opts:['cub','pup','kitten','foal'],                  ans:'cub'},
+];
+
+const WSORT_DATA = [
+  {word:'clown',      emoji:'🤡',ja:'ピエロ'},
+  {word:'tent',       emoji:'🎪',ja:'テント'},
+  {word:'lion',       emoji:'🦁',ja:'ライオン'},
+  {word:'magic',      emoji:'🪄',ja:'マジック'},
+  {word:'drum',       emoji:'🥁',ja:'たいこ'},
+  {word:'balloon',    emoji:'🎈',ja:'ふうせん'},
+  {word:'acrobat',    emoji:'🤸',ja:'アクロバット'},
+  {word:'elephant',   emoji:'🐘',ja:'ぞう'},
+];
+
+const REVIEW_DATA = [
+  {emoji:'🤡',en:'clown',      ja:'ピエロ'},
+  {emoji:'🤸',en:'acrobat',    ja:'アクロバット'},
+  {emoji:'🪄',en:'magician',   ja:'マジシャン'},
+  {emoji:'🦁',en:'lion',       ja:'ライオン'},
+  {emoji:'🐘',en:'elephant',   ja:'ぞう'},
+  {emoji:'🎪',en:'tent',       ja:'テント'},
+  {emoji:'🎟',en:'ticket',     ja:'チケット'},
+  {emoji:'🎈',en:'balloon',    ja:'ふうせん'},
+  {emoji:'🍿',en:'popcorn',    ja:'ポップコーン'},
+  {emoji:'🥁',en:'drum',       ja:'たいこ'},
+  {emoji:'🎠',en:'stage',      ja:'ステージ'},
+  {emoji:'🎻',en:'juggler',    ja:'ジャグラー'},
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+let currentSlide=1, score=0, earnedBadges=[];
+let typingIdx=0, typingStreak=0, typingBuilt=false;
+let wsortIdx=0, wsortAnswer=[], wsortBuilt=false;
+let matchFlipped=[], matchLocked=false, matchFound=0, matchMoves=0, matchBuilt=false;
+let whoamiIdx=0, whoamiClue=0, whoamiBuilt=false;
+let finditIdx=0, finditScore=0, finditTimer=null, finditBuilt=false;
+let balloonIdx=0, balloonScore=0, balloonStreak=0, balloonBuilt=false, balloonAnimTimer=null;
+let mikkeRoom=0, mikkeFound=[], mikkeTimer=null, mikkeTimeLeft=60, mikkeHintUsed=false, mikkeBuilt=false;
+let quizIdx=0, quizCorrect=0, quizBuilt=false;
+let bonusIdx=0, bonusCorrect=0, bonusBuilt=false;
+
+/* ============================================================
+   SPEECH – ユーザー操作時のみ
+============================================================ */
+function speak(text, rate=0.88){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=rate;u.pitch=1.05;
+  const vs=window.speechSynthesis.getVoices();
+  ['Samantha','Karen','Google US English','Microsoft Zira','Alex'].some(p=>{
+    const v=vs.find(x=>x.name.includes(p));if(v){u.voice=v;return true;}
+  });
+  window.speechSynthesis.speak(u);
+}
+if(window.speechSynthesis){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+}
+
+/* ============================================================
+   SCORE & BADGE
+============================================================ */
+function addScore(pts){
+  score+=pts;
+  document.getElementById('score-num').textContent=score;
+  floatScore(pts);
+}
+function floatScore(pts){
+  const el=document.createElement('div');
+  el.textContent=`+${pts}`;
+  el.style.cssText='position:fixed;font-weight:900;font-size:1.6rem;color:var(--gold);z-index:500;left:50%;top:60%;transform:translateX(-50%);pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,0.6);animation:floatUpScore 1.1s ease forwards;';
+  document.body.appendChild(el);
+  if(!document.getElementById('floatStyle')){
+    const s=document.createElement('style');s.id='floatStyle';
+    s.textContent='@keyframes floatUpScore{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-72px)}}';
+    document.head.appendChild(s);
+  }
+  setTimeout(()=>el.remove(),1200);
+}
+function awardBadge(icon,name){
+  if(earnedBadges.includes(name))return;
+  earnedBadges.push(name);
+  const bar=document.getElementById('badge-bar');
+  const ph=document.getElementById('badge-placeholder');
+  if(ph)ph.remove();
+  const b=document.createElement('span');b.className='badge';b.textContent=`${icon} ${name}`;
+  bar.appendChild(b);
+  showOverlay(icon,name,`新しいバッジをゲット！\nYou earned a new badge! 🎉`);
+  launchConfetti();
+}
+
+/* ============================================================
+   CONFETTI
+============================================================ */
+function launchConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const colors=['#FFD700','#FF3B3B','#00E5FF','#00E676','#FF9100','#FF4081','#FFFFFF'];
+  const particles=Array.from({length:140},()=>({
+    x:Math.random()*canvas.width,y:-20,
+    w:Math.random()*11+5,h:Math.random()*7+3,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    r:Math.random()*Math.PI*2,dr:(Math.random()-.5)*.2,
+    vy:Math.random()*3.5+2,vx:(Math.random()-.5)*2.5
+  }));
+  let frame;
+  (function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive=false;
+    for(const p of particles){
+      p.x+=p.vx;p.y+=p.vy;p.r+=p.dr;
+      if(p.y<canvas.height+20)alive=true;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    }
+    if(alive)frame=requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  })();
+  setTimeout(()=>{if(frame)cancelAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height);},4500);
+}
+
+/* ============================================================
+   OVERLAY
+============================================================ */
+function showOverlay(emoji,title,msg){
+  document.getElementById('overlay-emoji').textContent=emoji;
+  document.getElementById('overlay-title').textContent=title;
+  document.getElementById('overlay-msg').textContent=msg;
+  document.getElementById('overlay').classList.add('show');
+}
+function hideOverlay(){document.getElementById('overlay').classList.remove('show');}
+
+/* ============================================================
+   BG ANIMATION
+============================================================ */
+function createBgEffects(){
+  const bg=document.getElementById('circus-bg');
+  // spotlights
+  for(let i=0;i<4;i++){
+    const s=document.createElement('div');s.className='spotlight';
+    const h=Math.random()*60+40+'vh';
+    s.style.cssText=`left:${10+i*22}%;height:${h};width:${100+Math.random()*60}px;animation-duration:${6+i*2}s;animation-delay:${-i*1.5}s;opacity:${0.4+Math.random()*0.3};`;
+    bg.appendChild(s);
+  }
+  // star streaks
+  for(let i=0;i<8;i++){
+    const s=document.createElement('div');s.className='star-streak';
+    const h=Math.random()*40+20+'px';
+    s.style.cssText=`left:${Math.random()*100}%;height:${h};animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*5}s;`;
+    document.body.appendChild(s);
+  }
+  // bg confetti particles
+  const bColors=['#FFD700','#FF3B3B','#00E5FF','#FF4081','#FF9100'];
+  for(let i=0;i<15;i++){
+    const c=document.createElement('div');c.className='confetti-bg';
+    const sz=Math.random()*8+4;
+    c.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;background:${bColors[Math.floor(Math.random()*bColors.length)]};animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*8}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+    document.body.appendChild(c);
+  }
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+function updateProgress(){
+  const pct=((currentSlide-1)/(TOTAL_SLIDES-1))*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.querySelectorAll('.nav-dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===currentSlide-1);
+    d.classList.toggle('done',i<currentSlide-1);
+  });
+}
+function goSlide(n){
+  if(n<1||n>TOTAL_SLIDES)return;
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`slide-${n}`).classList.add('active');
+  currentSlide=n;updateProgress();onSlideEnter(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function navigate(dir){goSlide(currentSlide+dir);}
+function buildNavDots(){
+  const wrap=document.getElementById('nav-dots');
+  for(let i=1;i<=TOTAL_SLIDES;i++){
+    const d=document.createElement('div');d.className='nav-dot';
+    if(i===1)d.classList.add('active');
+    d.title=`Slide ${i}`;d.addEventListener('click',()=>goSlide(i));wrap.appendChild(d);
+  }
+}
+
+/* ============================================================
+   SLIDE ENTER HANDLER
+============================================================ */
+function onSlideEnter(n){
+  const h={
+     3:buildPerformersVocab, 4:buildListenList,  5:buildPhrases,
+     6:buildThingsVocab,     7:initTyping,        8:initWsort,
+     9:initMatch,           10:buildRoleplayA,   11:buildRoleplayB,
+    12:initWhoami,          13:initFindit,        14:initBalloon,
+    15:initMikke,           16:initQuiz,          17:initBonus,
+    18:buildReview,         19:buildSummary
+  };
+  if(h[n])h[n]();
+}
+
+/* ============================================================
+   VOCAB
+============================================================ */
+function buildVocabGrid(id,data){
+  const el=document.getElementById(id);
+  if(!el||el.dataset.built)return;el.dataset.built='1';
+  data.forEach(v=>{
+    const c=document.createElement('div');c.className='vocab-card';
+    c.innerHTML=`<span class="vocab-emoji">${v.emoji}</span><div class="vocab-en">${v.en}</div><div class="vocab-ja">${v.ja}</div><div class="vocab-hint">${v.hint}</div>`;
+    c.addEventListener('click',()=>{
+      speak(v.en);
+      c.style.background='rgba(255,215,0,0.18)';
+      setTimeout(()=>c.style.background='',600);
+    });
+    el.appendChild(c);
+  });
+}
+function buildPerformersVocab(){buildVocabGrid('vocab-grid-performers',PERFORMER_VOCAB);}
+function buildThingsVocab()    {buildVocabGrid('vocab-grid-things',   THINGS_VOCAB);}
+
+/* ============================================================
+   LISTEN LIST
+============================================================ */
+function buildListenList(){
+  const el=document.getElementById('listen-list-wrap');
+  if(!el||el.dataset.built)return;el.dataset.built='1';
+  LISTEN_ITEMS.forEach(item=>{
+    const d=document.createElement('div');d.className='listen-item';
+    d.innerHTML=`<div class="listen-icon">${item.icon}</div><div><div class="listen-en">${item.en}</div><div class="listen-ja">${item.ja}</div></div><div class="listen-play">🔊</div>`;
+    d.addEventListener('click',()=>speak(item.en));
+    el.appendChild(d);
+  });
+}
+
+/* ============================================================
+   PHRASES
+============================================================ */
+function buildPhrases(){
+  const el=document.getElementById('phrase-list');
+  if(!el||el.dataset.built)return;el.dataset.built='1';
+  PHRASES.forEach(p=>{
+    const d=document.createElement('div');d.className='phrase-box';
+    d.innerHTML=`<span style="font-size:1.3rem;margin-right:8px;">🔊</span><div class="phrase-en">${p.en}</div><div class="phrase-ja">${p.ja}</div><div class="phrase-ex"><em>${p.ex}</em></div>`;
+    d.addEventListener('click',()=>speak(p.ex));
+    el.appendChild(d);
+  });
+}
+
+/* ============================================================
+   TYPING
+============================================================ */
+const TYPING_DATA=[
+  {word:'clown',    ja:'ピエロ',       emoji:'🤡'},
+  {word:'tent',     ja:'テント',       emoji:'🎪'},
+  {word:'lion',     ja:'ライオン',     emoji:'🦁'},
+  {word:'drum',     ja:'たいこ',       emoji:'🥁'},
+  {word:'magic',    ja:'マジック',     emoji:'🪄'},
+  {word:'balloon',  ja:'ふうせん',     emoji:'🎈'},
+  {word:'ticket',   ja:'チケット',     emoji:'🎟'},
+  {word:'elephant', ja:'ぞう',         emoji:'🐘'},
+];
+function initTyping(){
+  if(typingBuilt)return;typingBuilt=true;
+  typingIdx=0;typingStreak=0;
+  buildTypingDots();buildTypingQuestion();
+  document.getElementById('typing-input').addEventListener('input',checkTyping);
+}
+function buildTypingDots(){
+  const wrap=document.getElementById('typing-dots');wrap.innerHTML='';
+  TYPING_DATA.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='typing-dot'+(i===0?' current':'');d.id=`tdot-${i}`;
+    wrap.appendChild(d);
+  });
+}
+function buildTypingQuestion(){
+  if(typingIdx>=TYPING_DATA.length){
+    document.getElementById('typing-feedback').innerHTML='<span style="color:var(--green)">🎉 All done! Great job!</span>';
+    awardBadge('⌨️','Typing Star!');return;
+  }
+  const item=TYPING_DATA[typingIdx];
+  document.getElementById('typing-emoji').textContent=item.emoji;
+  document.getElementById('typing-hint-en').textContent=item.word.split('').map(_=>'_').join(' ');
+  document.getElementById('typing-hint-ja').textContent=item.ja;
+  const inp=document.getElementById('typing-input');
+  inp.value='';inp.className='';inp.focus();
+  buildKeyHints(item.word);
+  document.querySelectorAll('.typing-dot').forEach((d,i)=>{
+    d.className='typing-dot'+(i<typingIdx?' done':i===typingIdx?' current':'');
+  });
+}
+function buildKeyHints(word){
+  const row=document.getElementById('typing-key-row');row.innerHTML='';
+  word.split('').forEach((ch,i)=>{
+    const k=document.createElement('div');k.className='key-hint';k.id=`kh-${i}`;k.textContent=ch.toUpperCase();
+    row.appendChild(k);
+  });
+}
+function updateKeyHint(typed){
+  const item=TYPING_DATA[typingIdx];
+  document.querySelectorAll('.key-hint').forEach((k,i)=>{
+    k.classList.toggle('active',i<typed.length&&typed[i]===item.word[i]);
+  });
+  document.getElementById('typing-hint-en').textContent=
+    item.word.split('').map((ch,i)=>i<typed.length?ch:'_').join(' ');
+}
+function checkTyping(){
+  if(typingIdx>=TYPING_DATA.length)return;
+  const inp=document.getElementById('typing-input');
+  const val=inp.value.toLowerCase().trim();
+  const target=TYPING_DATA[typingIdx].word;
+  updateKeyHint(val);
+  if(val===target){
+    inp.classList.add('correct');typingStreak++;
+    addScore(typingStreak>=3?20:10);
+    document.getElementById('typing-feedback').innerHTML=
+      `<span style="color:var(--green)">✅ Correct! ${typingStreak>=3?'🔥 STREAK x'+typingStreak:'Great!'}</span>`;
+    document.getElementById('streak-display').textContent=typingStreak>=3?`🔥 Streak x${typingStreak}!`:'';
+    speak(target);
+    setTimeout(()=>{typingIdx++;buildTypingQuestion();},900);
+  }else if(val.length>=target.length&&val!==target){
+    inp.classList.add('wrong');typingStreak=0;
+    document.getElementById('typing-feedback').innerHTML='<span style="color:var(--red)">❌ Try again! がんばって！</span>';
+    document.getElementById('streak-display').textContent='';
+    setTimeout(()=>{inp.value='';inp.className='';document.getElementById('typing-feedback').textContent='';},700);
+  }
+}
+
+/* ============================================================
+   WORD SORT (スペル並び替え)  ※自動speak禁止
+============================================================ */
+function initWsort(){
+  if(wsortBuilt)return;wsortBuilt=true;
+  wsortIdx=0;wsortAnswer=[];
+  shuffle(WSORT_DATA);buildWsortDots();loadWsort();
+  document.getElementById('wsort-clear-btn').addEventListener('click',()=>{wsortAnswer=[];loadWsort();});
+}
+function buildWsortDots(){
+  const wrap=document.getElementById('wsort-progress-row');wrap.innerHTML='';
+  WSORT_DATA.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='qp-dot'+(i===0?' current':'');wrap.appendChild(d);
+  });
+}
+function loadWsort(){
+  if(wsortIdx>=WSORT_DATA.length){
+    document.getElementById('wsort-feedback').innerHTML='<span style="color:var(--green)">🎉 All done! Perfect!</span>';
+    awardBadge('🔀','Sort Star!');return;
+  }
+  const item=WSORT_DATA[wsortIdx];wsortAnswer=[];
+  const hintEl=document.getElementById('wsort-emoji');
+  hintEl.textContent=item.emoji;hintEl.style.cursor='pointer';
+  hintEl.onclick=()=>speak(item.word,0.8);
+  document.getElementById('wsort-ja').textContent=item.ja;
+  document.getElementById('wsort-feedback').textContent='';
+  buildWsortAnswer(item);buildWsortLetters(item);
+  document.querySelectorAll('#wsort-progress-row .qp-dot').forEach((d,i)=>{
+    d.className='qp-dot'+(i<wsortIdx?' done':i===wsortIdx?' current':'');
+  });
+}
+function buildWsortAnswer(item){
+  const wrap=document.getElementById('wsort-answer');wrap.innerHTML='';
+  item.word.split('').forEach((_,i)=>{
+    const s=document.createElement('div');s.className='ws-slot';s.id=`wslot-${i}`;
+    s.addEventListener('click',()=>removeWsortSlot(i));wrap.appendChild(s);
+  });
+}
+function buildWsortLetters(item){
+  const wrap=document.getElementById('wsort-letters');wrap.innerHTML='';
+  shuffle(item.word.split('')).forEach((ch,i)=>{
+    const b=document.createElement('div');b.className='ws-letter';
+    b.textContent=ch.toUpperCase();b.id=`wsltr-${i}`;
+    b.addEventListener('click',()=>addWsortLetter(ch,i,b));wrap.appendChild(b);
+  });
+}
+function addWsortLetter(ch,ltrIdx,btn){
+  if(btn.classList.contains('used'))return;
+  const empty=document.querySelector('.ws-slot:not(.filled)');
+  if(!empty)return;
+  empty.textContent=ch.toUpperCase();empty.classList.add('filled');
+  empty.dataset.ltrIdx=ltrIdx;empty.dataset.ch=ch;
+  btn.classList.add('used');
+  wsortAnswer.push({slotEl:empty,ltrIdx,ch});
+  const word=wsortAnswer.map(x=>x.ch).join('');
+  const target=WSORT_DATA[wsortIdx].word;
+  if(word.length===target.length)checkWsort(word,target);
+}
+function removeWsortSlot(i){
+  const slot=document.getElementById(`wslot-${i}`);
+  if(!slot||!slot.classList.contains('filled'))return;
+  const ltrIdx=parseInt(slot.dataset.ltrIdx);
+  const ltr=document.getElementById(`wsltr-${ltrIdx}`);
+  if(ltr)ltr.classList.remove('used');
+  slot.textContent='';slot.className='ws-slot';
+  delete slot.dataset.ltrIdx;delete slot.dataset.ch;
+  wsortAnswer=wsortAnswer.filter(x=>x.slotEl.id!==slot.id);
+}
+function checkWsort(word,target){
+  if(word===target){
+    document.querySelectorAll('.ws-slot').forEach(s=>s.classList.add('correct-slot'));
+    addScore(15);speak(target);
+    document.getElementById('wsort-feedback').innerHTML='<span style="color:var(--green)">✅ Correct! 🎉</span>';
+    wsortIdx++;setTimeout(loadWsort,1200);
+  }else{
+    document.getElementById('wsort-feedback').innerHTML='<span style="color:var(--red)">❌ Try again!</span>';
+    setTimeout(()=>{wsortAnswer=[];loadWsort();},800);
+  }
+}
+
+/* ============================================================
+   MEMORY MATCH
+============================================================ */
+const MATCH_PAIRS_RAW=[
+  {id:1,emoji:'🤡',text:'clown'},   {id:2,emoji:'🤸',text:'acrobat'},
+  {id:3,emoji:'🪄',text:'magician'},{id:4,emoji:'🦁',text:'lion'},
+  {id:5,emoji:'🎪',text:'tent'},    {id:6,emoji:'🎟',text:'ticket'},
+  {id:7,emoji:'🎈',text:'balloon'}, {id:8,emoji:'🍿',text:'popcorn'},
+];
+function initMatch(){
+  if(matchBuilt)return;matchBuilt=true;
+  matchFlipped=[];matchLocked=false;matchFound=0;matchMoves=0;
+  const grid=document.getElementById('match-grid');grid.innerHTML='';
+  const cards=[];
+  MATCH_PAIRS_RAW.forEach(p=>{
+    cards.push({id:p.id,type:'emoji',content:p.emoji,text:p.text});
+    cards.push({id:p.id,type:'word', content:p.text, emoji:p.emoji});
+  });
+  shuffle(cards);
+  cards.forEach(c=>{
+    const card=document.createElement('div');card.className='match-card';
+    card.innerHTML=`<div class="match-card-inner"><div class="match-front"></div><div class="match-back"><div class="match-back-emoji">${c.type==='emoji'?c.content:c.emoji}</div><div class="match-back-text">${c.content}</div></div></div>`;
+    card.dataset.id=c.id;card.dataset.type=c.type;
+    card.addEventListener('click',()=>flipMatchCard(card));
+    grid.appendChild(card);
+  });
+  updateMatchInfo();
+}
+function flipMatchCard(card){
+  if(matchLocked||card.classList.contains('flipped')||card.classList.contains('matched'))return;
+  card.classList.add('flipped');matchFlipped.push(card);
+  if(matchFlipped.length===2){
+    matchLocked=true;matchMoves++;
+    const[a,b]=matchFlipped;
+    if(a.dataset.id===b.dataset.id&&a.dataset.type!==b.dataset.type){
+      a.classList.add('matched');b.classList.add('matched');
+      matchFound++;matchFlipped=[];matchLocked=false;
+      addScore(15);speak(a.querySelector('.match-back-text').textContent);
+      updateMatchInfo();
+      if(matchFound===MATCH_PAIRS_RAW.length)setTimeout(()=>awardBadge('🃏','Match Master!'),400);
+    }else{
+      setTimeout(()=>{a.classList.remove('flipped');b.classList.remove('flipped');matchFlipped=[];matchLocked=false;updateMatchInfo();},1100);
+    }
+  }
+}
+function updateMatchInfo(){
+  document.getElementById('match-moves').textContent=`👆 Flips: ${matchMoves}`;
+  document.getElementById('match-found').textContent=`✅ Found: ${matchFound} / ${MATCH_PAIRS_RAW.length}`;
+}
+
+/* ============================================================
+   ROLEPLAY
+============================================================ */
+function buildRoleplay(cId,lines,playId,togId){
+  const el=document.getElementById(cId);
+  if(!el||el.dataset.built)return;el.dataset.built='1';
+  let scriptVisible=true;
+  lines.forEach(line=>{
+    const d=document.createElement('div');d.className='rp-line';
+    d.innerHTML=`<div class="rp-avatar ${line.type}">${line.emoji}</div><div class="rp-bubble"><div class="rp-role">${line.role}</div><div class="rp-en">${line.en}</div><div class="rp-ja">${line.ja}</div><span class="rp-play-icon">🔊</span></div>`;
+    d.querySelector('.rp-bubble').addEventListener('click',()=>speak(line.en));
+    el.appendChild(d);
+  });
+  document.getElementById(playId).addEventListener('click',()=>{
+    let delay=0;
+    lines.forEach(line=>{setTimeout(()=>speak(line.en,0.82),delay);delay+=1900;});
+  });
+  document.getElementById(togId).addEventListener('click',function(){
+    scriptVisible=!scriptVisible;
+    el.querySelectorAll('.rp-ja').forEach(j=>j.style.display=scriptVisible?'':'none');
+    this.textContent=scriptVisible?'📄 Script OFF':'📄 Script ON';
+  });
+}
+function buildRoleplayA(){buildRoleplay('roleplay-a',ROLEPLAY_A,'rp-a-play-all','rp-a-toggle-script');}
+function buildRoleplayB(){buildRoleplay('roleplay-b',ROLEPLAY_B,'rp-b-play-all','rp-b-toggle-script');}
+
+/* ============================================================
+   WHO AM I
+============================================================ */
+function initWhoami(){
+  if(whoamiBuilt)return;whoamiBuilt=true;
+  whoamiIdx=0;whoamiClue=0;
+  buildWhoamiDots();loadWhoami();
+  document.getElementById('whoami-clue-btn').addEventListener('click',showNextClue);
+}
+function buildWhoamiDots(){
+  const wrap=document.getElementById('whoami-progress');wrap.innerHTML='';
+  WHOAMI_DATA.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='whoami-dot'+(i===0?' current':'');wrap.appendChild(d);
+  });
+}
+function loadWhoami(){
+  if(whoamiIdx>=WHOAMI_DATA.length){
+    document.getElementById('whoami-feedback').innerHTML='<span style="color:var(--green)">🎉 All done! Amazing!</span>';
+    awardBadge('🤔','Quiz Champ!');return;
+  }
+  const q=WHOAMI_DATA[whoamiIdx];whoamiClue=0;
+  document.getElementById('whoami-clues').innerHTML='';
+  document.getElementById('whoami-feedback').textContent='';
+  document.getElementById('whoami-clue-btn').textContent='💡 Next Clue';
+  buildWhoamiOptions(q);
+  document.querySelectorAll('.whoami-dot').forEach((d,i)=>{
+    d.className='whoami-dot'+(i<whoamiIdx?' done':i===whoamiIdx?' current':'');
+  });
+  showNextClue();
+}
+function showNextClue(){
+  const q=WHOAMI_DATA[whoamiIdx];
+  if(whoamiClue>=q.clues.length)return;
+  const clue=q.clues[whoamiClue];whoamiClue++;
+  const d=document.createElement('div');d.className='clue-item';
+  d.innerHTML=`<div class="clue-num">${whoamiClue}</div>${clue}`;
+  document.getElementById('whoami-clues').appendChild(d);
+  speak(clue);
+  document.getElementById('whoami-clue-btn').textContent=
+    whoamiClue>=q.clues.length?'(No more clues)':`💡 Next Clue (${whoamiClue}/${q.clues.length})`;
+}
+function buildWhoamiOptions(q){
+  const wrap=document.getElementById('whoami-options');wrap.innerHTML='';
+  const wrong=shuffle(WHOAMI_DATA.map(x=>x.answer).filter(a=>a!==q.answer)).slice(0,3);
+  shuffle([q.answer,...wrong]).forEach(ans=>{
+    const b=document.createElement('button');b.className='whoami-opt btn';b.textContent=ans;
+    b.addEventListener('click',()=>checkWhoami(b,q,ans));wrap.appendChild(b);
+  });
+}
+function checkWhoami(btn,q,ans){
+  document.querySelectorAll('.whoami-opt').forEach(b=>b.disabled=true);
+  if(ans===q.answer){
+    btn.classList.add('correct-opt');addScore(15);speak(q.answer);
+    document.getElementById('whoami-feedback').innerHTML=`<span style="color:var(--green)">✅ Yes! I am "${q.answer}" ${q.emoji}</span>`;
+  }else{
+    btn.classList.add('wrong-opt');
+    document.querySelectorAll('.whoami-opt').forEach(b=>{if(b.textContent===q.answer)b.classList.add('correct-opt');});
+    document.getElementById('whoami-feedback').innerHTML=`<span style="color:var(--red)">❌ The answer was "${q.answer}" ${q.emoji}</span>`;
+  }
+  setTimeout(()=>{whoamiIdx++;loadWhoami();},1400);
+}
+
+/* ============================================================
+   FIND IT  ※自動speak禁止
+============================================================ */
+const FINDIT_TIME=6000;
+function initFindit(){
+  if(finditBuilt)return;finditBuilt=true;
+  finditIdx=0;finditScore=0;shuffle(FINDIT_DATA);loadFindit();
+}
+function loadFindit(){
+  if(finditIdx>=FINDIT_DATA.length){
+    clearTimeout(finditTimer);
+    document.getElementById('findit-feedback').innerHTML='<span style="color:var(--green)">🎉 Done! Great speed!</span>';
+    if(finditScore>=7)awardBadge('⚡','Speed Star!');return;
+  }
+  const item=FINDIT_DATA[finditIdx];
+  document.getElementById('findit-target').innerHTML=
+    `Find: <strong>${item.en}</strong> <span id="fi-speak" style="cursor:pointer;font-size:0.9rem;color:var(--cyan);">🔊 tap to hear</span>`;
+  setTimeout(()=>{const b=document.getElementById('fi-speak');if(b)b.addEventListener('click',()=>speak(item.en));},0);
+  document.getElementById('findit-total').textContent=FINDIT_DATA.length;
+  document.getElementById('findit-score').textContent=finditScore;
+  document.getElementById('findit-feedback').textContent='';
+  buildFinditOptions(item);startFinditTimer();
+}
+function buildFinditOptions(item){
+  const wrap=document.getElementById('findit-options');wrap.innerHTML='';
+  const others=shuffle(FINDIT_DATA.filter(d=>d.target!==item.target)).slice(0,3);
+  shuffle([item,...others]).forEach(opt=>{
+    const d=document.createElement('div');d.className='findit-option';
+    d.innerHTML=`<span>${opt.emoji}</span><span>${opt.en}</span>`;
+    d.addEventListener('click',()=>checkFindit(d,item,opt));wrap.appendChild(d);
+  });
+}
+function startFinditTimer(){
+  clearTimeout(finditTimer);
+  const bar=document.getElementById('findit-timer-bar');
+  bar.style.transition='none';bar.style.width='100%';
+  bar.style.background='linear-gradient(90deg,var(--green),var(--gold))';
+  requestAnimationFrame(()=>{
+    bar.style.transition=`width ${FINDIT_TIME}ms linear`;bar.style.width='0%';
+  });
+  finditTimer=setTimeout(()=>{
+    document.getElementById('findit-feedback').innerHTML=
+      `<span style="color:var(--red)">⏱ Too slow! It was ${FINDIT_DATA[finditIdx]?.emoji||''}</span>`;
+    finditIdx++;setTimeout(loadFindit,1100);
+  },FINDIT_TIME);
+}
+function checkFindit(el,item,opt){
+  clearTimeout(finditTimer);
+  document.querySelectorAll('.findit-option').forEach(o=>o.style.pointerEvents='none');
+  if(opt.target===item.target){
+    el.classList.add('correct-choice');finditScore++;addScore(12);
+    document.getElementById('findit-score').textContent=finditScore;
+    document.getElementById('findit-feedback').innerHTML=`<span style="color:var(--green)">✅ Correct! ${item.emoji}</span>`;
+    speak(item.en);
+  }else{
+    el.classList.add('wrong-choice');
+    document.getElementById('findit-feedback').innerHTML=`<span style="color:var(--red)">❌ It was "${item.en}" ${item.emoji}</span>`;
+  }
+  finditIdx++;setTimeout(loadFindit,1100);
+}
+
+/* ============================================================
+   BALLOON POP GAME  ※自動speak禁止
+============================================================ */
+const BALLOON_COLORS=['#FF3B3B','#FFD700','#00E5FF','#FF4081','#FF9100','#00E676','#c084fc'];
+function initBalloon(){
+  if(balloonBuilt)return;balloonBuilt=true;
+  balloonIdx=0;balloonScore=0;balloonStreak=0;
+  shuffle(BALLOON_DATA);buildBalloonDots();loadBalloon();
+}
+function buildBalloonDots(){
+  const wrap=document.getElementById('balloon-progress');wrap.innerHTML='';
+  BALLOON_DATA.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='bp-dot'+(i===0?' current':'');wrap.appendChild(d);
+  });
+}
+function loadBalloon(){
+  if(balloonIdx>=BALLOON_DATA.length){
+    document.getElementById('balloon-feedback').innerHTML='<span style="color:var(--green)">🎉 Show\'s over! Great job!</span>';
+    if(balloonScore>=6)awardBadge('🎈','Balloon Champ!');return;
+  }
+  const q=BALLOON_DATA[balloonIdx];
+  document.getElementById('balloon-prompt').innerHTML=
+    `Find the balloon: <strong>${q.target}</strong> <span id="bp-speak" style="cursor:pointer;font-size:0.9rem;color:var(--cyan);">🔊</span>`;
+  setTimeout(()=>{const b=document.getElementById('bp-speak');if(b)b.addEventListener('click',()=>speak(q.target));},0);
+  document.getElementById('balloon-feedback').textContent='';
+  document.getElementById('balloon-streak').textContent='';
+  document.getElementById('balloon-score').textContent=balloonScore;
+  document.querySelectorAll('.bp-dot').forEach((d,i)=>{
+    d.className='bp-dot'+(i<balloonIdx?' done':i===balloonIdx?' current':'');
+  });
+  spawnBalloons(q);
+}
+function spawnBalloons(q){
+  const field=document.getElementById('balloon-field');field.innerHTML='';
+  const allWords=[q.target,...q.distractors.slice(0,3)];
+  // add extra random distractors to make 6 total
+  const extras=q.distractors.slice(3);
+  while(allWords.length<6&&extras.length)allWords.push(extras.shift());
+  shuffle(allWords);
+  allWords.forEach((word,i)=>{
+    const isTarget=(word===q.target);
+    const color=BALLOON_COLORS[i%BALLOON_COLORS.length];
+    const balloon=document.createElement('div');balloon.className='balloon';
+    const duration=4+Math.random()*4;
+    const delay=Math.random()*2;
+    const leftPct=5+i*15+Math.random()*5;
+    balloon.style.cssText=`left:${leftPct}%;animation-duration:${duration}s;animation-delay:${delay}s;`;
+    balloon.innerHTML=`<div class="balloon-body" style="background:radial-gradient(circle at 35% 35%,${lighten(color)},${color});">${word}</div><div class="balloon-string"></div>`;
+    balloon.addEventListener('click',()=>checkBalloon(balloon,isTarget,q,word));
+    field.appendChild(balloon);
+  });
+}
+function lighten(hex){
+  // simple lighten for balloon highlight
+  return hex+'cc';
+}
+function checkBalloon(balloon,isTarget,q,word){
+  document.querySelectorAll('.balloon').forEach(b=>b.style.pointerEvents='none');
+  if(isTarget){
+    balloon.classList.add('pop');
+    balloonScore++;balloonStreak++;addScore(balloonStreak>=3?20:12);
+    speak(q.target);
+    document.getElementById('balloon-feedback').innerHTML=`<span style="color:var(--green)">✅ Pop! "${q.target}" ${BALLOON_DATA[balloonIdx]?.emoji||'🎈'}</span>`;
+    if(balloonStreak>=3)document.getElementById('balloon-streak').textContent=`🔥 Streak x${balloonStreak}!`;
+    document.getElementById('balloon-score').textContent=balloonScore;
+  }else{
+    balloon.classList.add('wrong-balloon');
+    balloonStreak=0;
+    document.getElementById('balloon-feedback').innerHTML=`<span style="color:var(--red)">❌ That was "${word}"! Find "${q.target}"!</span>`;
+    setTimeout(()=>{document.querySelectorAll('.balloon').forEach(b=>b.style.pointerEvents='');},1000);
+    return;
+  }
+  balloonIdx++;setTimeout(loadBalloon,1300);
+}
+
+/* ============================================================
+   MIKKE
+============================================================ */
+function initMikke(){
+  if(mikkeBuilt)return;mikkeBuilt=true;
+  mikkeRoom=0;buildMikkeRoomDots();loadMikkeRoom();
+  document.getElementById('mikke-hint-btn').addEventListener('click',useMikkeHint);
+}
+function buildMikkeRoomDots(){
+  const wrap=document.getElementById('mikke-room-dots');wrap.innerHTML='';
+  MIKKE_ROOMS.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='mikke-room-dot'+(i===0?' active':'');d.id=`mrd-${i}`;wrap.appendChild(d);
+  });
+}
+function loadMikkeRoom(){
+  if(mikkeRoom>=MIKKE_ROOMS.length){
+    clearInterval(mikkeTimer);
+    document.getElementById('mikke-feedback').textContent='🏆 All scenes cleared!';
+    awardBadge('🔍','Mikke Master!');return;
+  }
+  const room=MIKKE_ROOMS[mikkeRoom];
+  mikkeFound=[];mikkeTimeLeft=60;mikkeHintUsed=false;
+  document.getElementById('mikke-room-name').textContent=room.name;
+  document.getElementById('mikke-timer').textContent='⏱ 60';
+  document.getElementById('mikke-timer').className='';
+  document.getElementById('mikke-found-list').innerHTML='';
+  document.getElementById('mikke-feedback').textContent=`Find ${room.targets.length} items!`;
+  document.getElementById('mikke-hint-btn').textContent='💡 Hint (1 left)';
+  document.getElementById('mikke-img').src=room.img;
+  document.querySelectorAll('.mikke-room-dot').forEach((d,i)=>{
+    d.className='mikke-room-dot'+(i<mikkeRoom?' done':i===mikkeRoom?' active':'');
+  });
+  document.querySelectorAll('.mikke-target').forEach(t=>t.remove());
+  const scene=document.getElementById('mikke-scene');
+  room.targets.forEach((t,i)=>{
+    const pin=document.createElement('div');pin.className='mikke-target';pin.id=`mpin-${i}`;
+    pin.style.cssText=`top:${t.top};left:${t.left};transform:translate(-50%,-50%);`;
+    pin.textContent=t.emoji;
+    pin.addEventListener('click',()=>mikkeClickTarget(i,t,pin));
+    scene.appendChild(pin);
+  });
+  clearInterval(mikkeTimer);
+  mikkeTimer=setInterval(()=>{
+    mikkeTimeLeft--;
+    const te=document.getElementById('mikke-timer');
+    te.textContent=`⏱ ${mikkeTimeLeft}`;
+    if(mikkeTimeLeft<=10)te.className='urgent';
+    if(mikkeTimeLeft<=0){
+      clearInterval(mikkeTimer);
+      document.getElementById('mikke-feedback').textContent="⏱ Time's up! Next scene!";
+      setTimeout(()=>{mikkeRoom++;loadMikkeRoom();},1500);
+    }
+  },1000);
+}
+function mikkeClickTarget(i,t,pin){
+  if(mikkeFound.includes(i))return;
+  mikkeFound.push(i);pin.classList.add('found');
+  addScore(10);speak(t.label);
+  const li=document.createElement('div');li.className='mikke-found-item';li.textContent=`${t.emoji} ${t.label}`;
+  document.getElementById('mikke-found-list').appendChild(li);
+  document.getElementById('mikke-feedback').textContent=`Found: ${mikkeFound.length}/${MIKKE_ROOMS[mikkeRoom].targets.length}`;
+  if(mikkeFound.length===MIKKE_ROOMS[mikkeRoom].targets.length){
+    clearInterval(mikkeTimer);addScore(20);
+    document.getElementById('mikke-feedback').textContent=`✅ Scene ${mikkeRoom+1} Clear! 🎉`;
+    awardBadge('🎪',`Scene ${mikkeRoom+1} Clear!`);
+    setTimeout(()=>{mikkeRoom++;loadMikkeRoom();},1600);
+  }
+}
+function useMikkeHint(){
+  if(mikkeHintUsed)return;mikkeHintUsed=true;
+  document.getElementById('mikke-hint-btn').textContent='💡 Hint used';
+  const room=MIKKE_ROOMS[mikkeRoom];
+  const unfound=room.targets.filter((_,i)=>!mikkeFound.includes(i));
+  if(!unfound.length)return;
+  const t=unfound[0];const tIdx=room.targets.indexOf(t);
+  const pin=document.getElementById(`mpin-${tIdx}`);
+  if(pin){pin.classList.add('hint-pulse');setTimeout(()=>pin.classList.remove('hint-pulse'),2200);}
+  speak(t.label);
+}
+
+/* ============================================================
+   QUIZ  ※自動speak禁止
+============================================================ */
+function initQuiz(){
+  if(quizBuilt)return;quizBuilt=true;
+  quizIdx=0;quizCorrect=0;shuffle(QUIZ_DATA);buildQuizDots();loadQuiz();
+}
+function buildQuizDots(){
+  const wrap=document.getElementById('quiz-progress-row');wrap.innerHTML='';
+  QUIZ_DATA.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='qp-dot'+(i===0?' current':'');wrap.appendChild(d);
+  });
+}
+function loadQuiz(){
+  if(quizIdx>=QUIZ_DATA.length){
+    document.getElementById('quiz-feedback').innerHTML='<span style="color:var(--green)">🎉 Quiz complete!</span>';
+    if(quizCorrect>=6)awardBadge('🎪','Quiz Master!');return;
+  }
+  const q=QUIZ_DATA[quizIdx];
+  document.getElementById('quiz-question').innerHTML=
+    `<span class="quiz-img">${q.img}</span>${q.q}<span id="quiz-speak" style="cursor:pointer;font-size:0.85rem;color:var(--cyan);margin-left:8px;">🔊</span>`;
+  setTimeout(()=>{const b=document.getElementById('quiz-speak');if(b)b.addEventListener('click',()=>speak(q.q));},0);
+  document.getElementById('quiz-feedback').textContent='';
+  const opts=document.getElementById('quiz-opts');opts.innerHTML='';
+  shuffle([...q.opts]).forEach(opt=>{
+    const b=document.createElement('button');b.className='quiz-opt btn';
+    b.innerHTML=`<span class="quiz-opt-icon">❔</span>${opt}`;
+    b.addEventListener('click',()=>checkQuiz(b,q,opt));opts.appendChild(b);
+  });
+  document.querySelectorAll('.qp-dot').forEach((d,i)=>{
+    d.className='qp-dot'+(i<quizIdx?' done':i===quizIdx?' current':'');
+  });
+}
+function checkQuiz(btn,q,ans){
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  if(ans===q.ans){
+    btn.classList.add('q-correct');btn.querySelector('.quiz-opt-icon').textContent='✅';
+    quizCorrect++;addScore(15);speak(q.ans);
+    document.getElementById('quiz-feedback').innerHTML=`<span style="color:var(--green)">✅ Correct! ${q.img}</span>`;
+  }else{
+    btn.classList.add('q-wrong');btn.querySelector('.quiz-opt-icon').textContent='❌';
+    document.querySelectorAll('.quiz-opt').forEach(b=>{if(b.textContent.includes(q.ans))b.classList.add('q-correct');});
+    document.getElementById('quiz-feedback').innerHTML=`<span style="color:var(--red)">❌ Answer: "${q.ans}"</span>`;
+  }
+  quizIdx++;setTimeout(loadQuiz,1300);
+}
+
+/* ============================================================
+   BONUS  ※自動speak禁止
+============================================================ */
+function initBonus(){
+  if(bonusBuilt)return;bonusBuilt=true;
+  bonusIdx=0;bonusCorrect=0;shuffle(BONUS_DATA);buildBonusDots();loadBonus();
+}
+function buildBonusDots(){
+  const wrap=document.getElementById('bonus-progress-row');wrap.innerHTML='';
+  BONUS_DATA.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='qp-dot'+(i===0?' current':'');wrap.appendChild(d);
+  });
+}
+function loadBonus(){
+  if(bonusIdx>=BONUS_DATA.length){
+    document.getElementById('bonus-feedback').innerHTML='<span style="color:var(--green)">🎉 Bonus complete! Superstar!</span>';
+    if(bonusCorrect>=4)awardBadge('🌟','Bonus Star!');return;
+  }
+  const q=BONUS_DATA[bonusIdx];
+  document.getElementById('bonus-question').innerHTML=
+    `<span class="quiz-img">${q.img}</span>${q.q}<span id="bonus-speak" style="cursor:pointer;font-size:0.85rem;color:var(--cyan);margin-left:8px;">🔊</span>`;
+  setTimeout(()=>{const b=document.getElementById('bonus-speak');if(b)b.addEventListener('click',()=>speak(q.q));},0);
+  document.getElementById('bonus-feedback').textContent='';
+  const opts=document.getElementById('bonus-opts');opts.innerHTML='';
+  shuffle([...q.opts]).forEach(opt=>{
+    const b=document.createElement('button');b.className='quiz-opt btn';
+    b.innerHTML=`<span class="quiz-opt-icon">❔</span>${opt}`;
+    b.addEventListener('click',()=>checkBonus(b,q,opt));opts.appendChild(b);
+  });
+  document.querySelectorAll('#bonus-progress-row .qp-dot').forEach((d,i)=>{
+    d.className='qp-dot'+(i<bonusIdx?' done':i===bonusIdx?' current':'');
+  });
+}
+function checkBonus(btn,q,ans){
+  document.querySelectorAll('#bonus-opts .quiz-opt').forEach(b=>b.disabled=true);
+  if(ans===q.ans){
+    btn.classList.add('q-correct');btn.querySelector('.quiz-opt-icon').textContent='✅';
+    bonusCorrect++;addScore(25);speak(q.ans);
+    document.getElementById('bonus-feedback').innerHTML=`<span style="color:var(--green)">✅ Excellent! +25pts 🌟</span>`;
+  }else{
+    btn.classList.add('q-wrong');btn.querySelector('.quiz-opt-icon').textContent='❌';
+    document.querySelectorAll('#bonus-opts .quiz-opt').forEach(b=>{if(b.textContent.includes(q.ans))b.classList.add('q-correct');});
+    document.getElementById('bonus-feedback').innerHTML=`<span style="color:var(--red)">❌ Answer: "${q.ans}"</span>`;
+  }
+  bonusIdx++;setTimeout(loadBonus,1300);
+}
+
+/* ============================================================
+   REVIEW
+============================================================ */
+function buildReview(){
+  const el=document.getElementById('review-grid');
+  if(el.dataset.built)return;el.dataset.built='1';
+  REVIEW_DATA.forEach(v=>{
+    const c=document.createElement('div');c.className='review-card';
+    c.innerHTML=`<span class="review-emoji">${v.emoji}</span><div class="review-en">${v.en}</div><div class="review-ja">${v.ja}</div>`;
+    c.addEventListener('click',()=>speak(v.en));el.appendChild(c);
+  });
+}
+
+/* ============================================================
+   SUMMARY
+============================================================ */
+function buildSummary(){
+  document.getElementById('final-score').textContent=score;
+  const msg=score>=250?'🏆 Perfect! サーカスマスター！':score>=150?'⭐ Great! すごくよくできました！':'😊 Good try! またやってみよう！';
+  document.getElementById('summary-msg').textContent=msg;
+  const list=document.getElementById('summary-badge-list');list.innerHTML='';
+  earnedBadges.forEach(b=>{const s=document.createElement('span');s.className='badge';s.textContent=b;list.appendChild(s);});
+  launchConfetti();
+  awardBadge('🎓','Circus Graduate!');
+}
+
+/* ============================================================
+   UTILITY
+============================================================ */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+/* ============================================================
+   RESET
+============================================================ */
+function resetAllState(){
+  score=0;earnedBadges=[];
+  typingBuilt=false;typingIdx=0;typingStreak=0;
+  wsortBuilt=false;wsortIdx=0;wsortAnswer=[];
+  matchBuilt=false;matchFlipped=[];matchLocked=false;matchFound=0;matchMoves=0;
+  whoamiBuilt=false;whoamiIdx=0;whoamiClue=0;
+  finditBuilt=false;finditIdx=0;finditScore=0;clearTimeout(finditTimer);
+  balloonBuilt=false;balloonIdx=0;balloonScore=0;balloonStreak=0;
+  mikkeBuilt=false;mikkeRoom=0;mikkeFound=[];clearInterval(mikkeTimer);
+  quizBuilt=false;quizIdx=0;quizCorrect=0;
+  bonusBuilt=false;bonusIdx=0;bonusCorrect=0;
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function init(){
+  createBgEffects();buildNavDots();
+  document.getElementById('start-btn').addEventListener('click',()=>goSlide(2));
+  document.getElementById('back-btn').addEventListener('click',()=>navigate(-1));
+  document.getElementById('next-btn').addEventListener('click',()=>navigate(1));
+  document.getElementById('overlay-close').addEventListener('click',hideOverlay);
+  document.getElementById('restart-btn').addEventListener('click',()=>{
+    resetAllState();
+    document.getElementById('score-num').textContent='0';
+    document.getElementById('badge-bar').innerHTML=
+      '<span id="badge-placeholder" style="color:rgba(255,255,255,0.35);font-size:0.85rem;">🏆 バッジをゲットしよう！</span>';
+    document.querySelectorAll('[data-built]').forEach(el=>delete el.dataset.built);
+    document.getElementById('match-grid').innerHTML='';
+    ['roleplay-a','roleplay-b'].forEach(id=>{
+      const el=document.getElementById(id);el.innerHTML='';el.removeAttribute('data-built');
+    });
+    goSlide(1);
+  });
+  document.addEventListener('keydown',e=>{
+    if(document.activeElement.tagName==='INPUT')return;
+    if(e.key==='ArrowRight')navigate(1);
+    if(e.key==='ArrowLeft') navigate(-1);
+  });
+  updateProgress();
+}
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
